@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>黄金系数快算面板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5efe3;
+      --bg-soft: #efe4cf;
+      --panel: #fff9ef;
+      --ink: #2e261b;
+      --muted: #7f705b;
+      --line: #decaa0;
+      --gold-1: #b5892f;
+      --gold-2: #ebc76a;
+      --gold-3: #89641d;
+      --ok: #206439;
+      --warn: #8a4c1b;
+      --shadow: 0 12px 30px rgba(87, 62, 20, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #fff4d7 0%, transparent 42%),
+        radial-gradient(circle at 90% 80%, #f7ddb3 0%, transparent 38%),
+        linear-gradient(135deg, var(--bg), var(--bg-soft));
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 34vmax;
+      height: 34vmax;
+      border-radius: 999px;
+      filter: blur(38px);
+      opacity: 0.34;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      background: #ffd98a;
+      top: -10vmax;
+      left: -6vmax;
+    }
+
+    body::after {
+      background: #e2b869;
+      bottom: -12vmax;
+      right: -7vmax;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14px, -10px, 0) scale(1.08); }
+    }
+
+    .wrap {
+      width: min(1080px, 94vw);
+      margin: 26px auto 40px;
+      animation: reveal 0.55s ease both;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      gap: 12px;
+      padding: 22px 22px 18px;
+      background: linear-gradient(135deg, #fff6e4, #f5e7c4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Playfair Display", "Noto Sans SC", serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+      letter-spacing: 0.4px;
+    }
+
+    .hero .sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #dec596;
+      background: rgba(255, 248, 231, 0.88);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #5f4f37;
+    }
+
+    .grid {
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(80, 57, 17, 0.08);
+      animation: reveal 0.45s ease both;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-family: "Manrope", "Noto Sans SC", sans-serif;
+      letter-spacing: 0.2px;
+    }
+
+    .span-5 { grid-column: span 5; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    .stat {
+      margin: 2px 0 12px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: clamp(34px, 4vw, 52px);
+      line-height: 1;
+      color: var(--gold-3);
+      letter-spacing: 0.5px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: #5e503b;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d8bf8f;
+      background: #fffdf7;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #c19030;
+      box-shadow: 0 0 0 3px rgba(193, 144, 48, 0.16);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: saturate(1.04);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color: #fffdf6;
+      box-shadow: 0 10px 20px rgba(130, 90, 20, 0.2);
+    }
+
+    .btn-ghost {
+      background: #fff7e4;
+      border: 1px solid #d6be8f;
+      color: #644f2f;
+    }
+
+    .result {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed #d6bf93;
+      background: #fffdf8;
+      font-family: "Manrope", "Noto Sans SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #665843;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .kpi {
+      border: 1px solid #dfc79a;
+      border-radius: 14px;
+      background: #fffaf0;
+      padding: 12px;
+    }
+
+    .kpi .name {
+      font-size: 12px;
+      color: #6b5e49;
+    }
+
+    .kpi .val {
+      margin-top: 6px;
+      font-family: "Manrope", sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      color: #4f3a1b;
+    }
+
+    .tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7a6a52;
+      line-height: 1.5;
+    }
+
+    .history {
+      margin-top: 8px;
+      overflow: auto;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      background: #fffdf8;
+    }
+
+    .avg-result {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed #d7bf90;
+      border-radius: var(--radius-sm);
+      background: #fffdf8;
+    }
+
+    .avg-rule {
+      font-size: 13px;
+      color: #6d5d45;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .plan-input {
+      margin-top: 10px;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      overflow: auto;
+      background: #fffdf8;
+    }
+
+    .plan-input table {
+      min-width: 760px;
+    }
+
+    .mini-input,
+    .mini-select {
+      width: 100%;
+      min-width: 130px;
+      border: 1px solid #d8bf8f;
+      border-radius: 10px;
+      background: #fffdf7;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      padding: 8px 9px;
+      outline: none;
+    }
+
+    .mini-input:focus,
+    .mini-select:focus {
+      border-color: #c19030;
+      box-shadow: 0 0 0 3px rgba(193, 144, 48, 0.14);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid #f0e2c8;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 700;
+      color: #6f614c;
+      background: #fff5df;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 900px) {
+      .span-5,
+      .span-7 {
+        grid-column: span 12;
+      }
+      .row,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 18px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .stat {
+        font-size: clamp(30px, 12vw, 42px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>黄金系数快算面板</h1>
+      <div class="sub">
+        公式：<strong>系数 = USD/CNY ÷ 31.1034768</strong><br>
+        估算：<strong>积存金(元/克) = XAUUSD × 系数</strong>
+      </div>
+      <div class="hero-meta">
+        <span class="pill">盎司克换算：31.1034768</span>
+        <span class="pill" id="rateSource">数据源：等待刷新</span>
+        <span class="pill" id="rateTime">更新时间：--</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-5" style="animation-delay:.06s">
+        <h2>今日系数</h2>
+        <div class="stat" id="coeffDisplay">0.000000</div>
+        <div class="muted" id="usdcnyDisplay">USD/CNY：--</div>
+        <div class="muted" id="activeCoeffMode">当前计算使用：自动系数 --</div>
+        <div class="actions">
+          <button id="refreshBtn" class="btn-main">刷新汇率并计算</button>
+          <button id="copyBtn" class="btn-ghost">复制系数</button>
+        </div>
+        <div class="status" id="statusText">等待操作</div>
+      </article>
+
+      <article class="card span-7" style="animation-delay:.1s">
+        <h2>快速换算</h2>
+        <div class="row">
+          <div class="field">
+            <label for="xauInput">XAUUSD（美元/盎司）</label>
+            <input id="xauInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 2930">
+          </div>
+          <div class="field">
+            <label for="cnygInput">积存金（元/克）</label>
+            <input id="cnygInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 651">
+          </div>
+        </div>
+        <div class="field">
+          <label for="manualCoeffInput">手动系数（可选）</label>
+          <input id="manualCoeffInput" type="number" inputmode="decimal" step="0.000001" placeholder="例如 0.221500">
+        </div>
+        <div class="actions">
+          <button id="calcBtn" class="btn-main">按当前系数计算</button>
+          <button id="clearBtn" class="btn-ghost">清空输入</button>
+          <button id="useManualCoeffBtn" class="btn-ghost">启用手动系数</button>
+          <button id="disableManualCoeffBtn" class="btn-ghost">停用手动系数</button>
+        </div>
+        <div class="result" id="convertResult">
+          输入任意一个价格，点击“按当前系数计算”。
+        </div>
+      </article>
+
+      <article class="card span-12" style="animation-delay:.15s">
+        <h2>补仓摊薄目标价</h2>
+        <div class="muted">
+          当前持仓和当前均价为必填。支持最多5单（招行委托上限），每单可选按金额或按克数，模拟分批成交后的均价变化。
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="holdGramInput">当前持仓（克）</label>
+            <input id="holdGramInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 31.97">
+          </div>
+          <div class="field">
+            <label for="holdAvgInput">当前均价（元/克）</label>
+            <input id="holdAvgInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 1159.87">
+          </div>
+        </div>
+        <div class="field">
+          <label for="targetAvgInput">目标均价（可选，元/克）</label>
+          <input id="targetAvgInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 1125">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="planBasePriceInput">参考价（元/克）</label>
+            <input id="planBasePriceInput" type="number" inputmode="decimal" step="0.01" placeholder="留空则优先取上方“积存金”输入值">
+          </div>
+          <div class="field">
+            <label for="planPointsInput">点位偏移（逗号分隔）</label>
+            <input id="planPointsInput" type="text" inputmode="decimal" placeholder="例如 0,5,10,15,20（单值5=每档差5）" value="0,5,10,15,20">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="planDirectionSelect">生成方向</label>
+            <select id="planDirectionSelect">
+              <option value="down">向下挂单（参考价 - 点位）</option>
+              <option value="up">向上挂单（参考价 + 点位）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="genPriceBtn" class="btn-ghost">按点位生成挂单价</button>
+          </div>
+        </div>
+        <div class="plan-input">
+          <table>
+            <thead>
+              <tr>
+                <th>委托</th>
+                <th>目标买入价(元/克)</th>
+                <th>买入方式</th>
+                <th>买入数量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>第1单</td>
+                <td><input id="planPrice1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 650"></td>
+                <td>
+                  <select id="planType1" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第2单</td>
+                <td><input id="planPrice2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 645"></td>
+                <td>
+                  <select id="planType2" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第3单</td>
+                <td><input id="planPrice3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 640"></td>
+                <td>
+                  <select id="planType3" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第4单</td>
+                <td><input id="planPrice4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 635"></td>
+                <td>
+                  <select id="planType4" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第5单</td>
+                <td><input id="planPrice5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 630"></td>
+                <td>
+                  <select id="planType5" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="avgCalcBtn" class="btn-main">计算5单计划</button>
+          <button id="avgClearBtn" class="btn-ghost">清空计划单</button>
+        </div>
+        <div class="avg-result" id="avgResult">
+          填写至少1单后点击“计算5单计划”。
+        </div>
+      </article>
+
+      <article class="card span-12" style="animation-delay:.18s">
+        <h2>偏差校准（可选）</h2>
+        <div class="muted">
+          如果你手上有“同一时刻”的富途 XAUUSD 和招行积存金价格，可反推实际系数，观察与理论值偏差。
+        </div>
+        <div class="compare-grid">
+          <div class="kpi">
+            <div class="name">理论系数（汇率换算）</div>
+            <div class="val" id="kpiTheory">--</div>
+          </div>
+          <div class="kpi">
+            <div class="name">实盘系数（你输入反推）</div>
+            <div class="val" id="kpiLive">--</div>
+          </div>
+          <div class="kpi">
+            <div class="name">偏差</div>
+            <div class="val" id="kpiDiff">--</div>
+          </div>
+        </div>
+        <div class="tip">
+          实盘系数 = 积存金价格(元/克) ÷ XAUUSD。<br>
+          偏差 = (实盘系数 - 理论系数) / 理论系数。
+        </div>
+      </article>
+
+      <article class="card span-12" style="animation-delay:.22s">
+        <h2>本地历史（最近10条）</h2>
+        <div class="actions">
+          <button id="saveBtn" class="btn-main">保存当前快照</button>
+          <button id="clearHistoryBtn" class="btn-ghost">清空历史</button>
+        </div>
+        <div class="history">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>USD/CNY</th>
+                <th>理论系数</th>
+                <th>XAUUSD</th>
+                <th>积存金(元/克)</th>
+                <th>实盘系数</th>
+                <th>偏差</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="7" class="muted">暂无数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const GRAMS_PER_TROY_OUNCE = 31.1034768;
+      const HISTORY_KEY = "gold_coeff_history_v1";
+
+      const $ = (id) => document.getElementById(id);
+
+      const dom = {
+        coeffDisplay: $("coeffDisplay"),
+        usdcnyDisplay: $("usdcnyDisplay"),
+        rateSource: $("rateSource"),
+        rateTime: $("rateTime"),
+        statusText: $("statusText"),
+        activeCoeffMode: $("activeCoeffMode"),
+        xauInput: $("xauInput"),
+        cnygInput: $("cnygInput"),
+        manualCoeffInput: $("manualCoeffInput"),
+        holdGramInput: $("holdGramInput"),
+        holdAvgInput: $("holdAvgInput"),
+        targetAvgInput: $("targetAvgInput"),
+        planBasePriceInput: $("planBasePriceInput"),
+        planPointsInput: $("planPointsInput"),
+        planDirectionSelect: $("planDirectionSelect"),
+        convertResult: $("convertResult"),
+        avgResult: $("avgResult"),
+        kpiTheory: $("kpiTheory"),
+        kpiLive: $("kpiLive"),
+        kpiDiff: $("kpiDiff"),
+        historyBody: $("historyBody"),
+        refreshBtn: $("refreshBtn"),
+        copyBtn: $("copyBtn"),
+        calcBtn: $("calcBtn"),
+        clearBtn: $("clearBtn"),
+        useManualCoeffBtn: $("useManualCoeffBtn"),
+        disableManualCoeffBtn: $("disableManualCoeffBtn"),
+        genPriceBtn: $("genPriceBtn"),
+        avgCalcBtn: $("avgCalcBtn"),
+        avgClearBtn: $("avgClearBtn"),
+        saveBtn: $("saveBtn"),
+        clearHistoryBtn: $("clearHistoryBtn")
+      };
+
+      const state = {
+        usdcny: null,
+        coeff: null,
+        manualCoeff: null,
+        manualCoeffEnabled: false,
+        source: "",
+        updatedAt: ""
+      };
+
+      function setStatus(message, type = "") {
+        dom.statusText.textContent = message;
+        dom.statusText.className = `status ${type}`.trim();
+      }
+
+      function fmtNum(value, digits = 6) {
+        if (!Number.isFinite(value)) return "--";
+        return Number(value).toLocaleString("zh-CN", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function fmtPrice(value) {
+        if (!Number.isFinite(value)) return "--";
+        return Number(value).toLocaleString("zh-CN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtPercent(value) {
+        if (!Number.isFinite(value)) return "--";
+        const n = value * 100;
+        const sign = n > 0 ? "+" : "";
+        return `${sign}${n.toFixed(3)}%`;
+      }
+
+      function nowLabel() {
+        return new Date().toLocaleString("zh-CN", { hour12: false });
+      }
+
+      async function fetchUSDCNY() {
+        const attempts = [
+          {
+            source: "open.er-api.com",
+            run: async () => {
+              const r = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const data = await r.json();
+              const rate = data?.rates?.CNY;
+              if (!Number.isFinite(rate)) throw new Error("rates.CNY 无效");
+              return {
+                rate,
+                source: "open.er-api.com",
+                stamp: data?.time_last_update_utc || nowLabel()
+              };
+            }
+          },
+          {
+            source: "frankfurter.app",
+            run: async () => {
+              const r = await fetch("https://api.frankfurter.app/latest?from=USD&to=CNY", { cache: "no-store" });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const data = await r.json();
+              const rate = data?.rates?.CNY;
+              if (!Number.isFinite(rate)) throw new Error("rates.CNY 无效");
+              return {
+                rate,
+                source: "frankfurter.app",
+                stamp: data?.date || nowLabel()
+              };
+            }
+          }
+        ];
+
+        let lastErr = null;
+        for (const item of attempts) {
+          try {
+            return await item.run();
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("汇率接口不可用");
+      }
+
+      function refreshDisplay() {
+        const activeCoeff = getActiveCoeff();
+        const mode = state.manualCoeffEnabled && state.manualCoeff ? "手动系数" : "自动系数";
+        dom.coeffDisplay.textContent = activeCoeff ? fmtNum(activeCoeff, 6) : "0.000000";
+        dom.usdcnyDisplay.textContent = `USD/CNY：${state.usdcny ? fmtNum(state.usdcny, 4) : "--"}`;
+        dom.activeCoeffMode.textContent = `当前计算使用：${mode} ${activeCoeff ? fmtNum(activeCoeff, 6) : "--"}`;
+        dom.rateSource.textContent = `数据源：${state.source || "--"}`;
+        dom.rateTime.textContent = `更新时间：${state.updatedAt || "--"}`;
+        dom.kpiTheory.textContent = state.coeff ? fmtNum(state.coeff, 6) : "--";
+      }
+
+      function parseInputValue(el) {
+        const v = Number(el.value);
+        return Number.isFinite(v) && v > 0 ? v : null;
+      }
+
+      function calcLiveCoeff(xau, cnyg) {
+        if (!Number.isFinite(xau) || xau <= 0 || !Number.isFinite(cnyg) || cnyg <= 0) return null;
+        return cnyg / xau;
+      }
+
+      function getActiveCoeff() {
+        if (state.manualCoeffEnabled && Number.isFinite(state.manualCoeff) && state.manualCoeff > 0) {
+          return state.manualCoeff;
+        }
+        return Number.isFinite(state.coeff) && state.coeff > 0 ? state.coeff : null;
+      }
+
+      function parseOptionalPositive(el) {
+        const raw = String(el.value || "").trim();
+        if (!raw) return null;
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n <= 0) return Number.NaN;
+        return n;
+      }
+
+      function parsePlanOrders() {
+        const orders = [];
+        for (let i = 1; i <= 5; i += 1) {
+          const priceEl = $(`planPrice${i}`);
+          const typeEl = $(`planType${i}`);
+          const amountEl = $(`planAmount${i}`);
+          if (!priceEl || !typeEl || !amountEl) continue;
+
+          const priceRaw = String(priceEl.value || "").trim();
+          const amountRaw = String(amountEl.value || "").trim();
+          const hasAnyInput = priceRaw !== "" || amountRaw !== "";
+          if (!hasAnyInput) continue;
+
+          const price = Number(priceRaw);
+          const amount = Number(amountRaw);
+          if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(amount) || amount <= 0) {
+            return { orders: [], error: `第${i}单输入无效：请填写大于0的买入价和数量。` };
+          }
+
+          orders.push({
+            index: i,
+            price,
+            mode: typeEl.value === "gram" ? "gram" : "rmb",
+            amount
+          });
+        }
+        return { orders, error: null };
+      }
+
+      function parsePointOffsets(text) {
+        const tokens = String(text || "").split(/[,\s，、;；]+/g).filter(Boolean);
+        if (!tokens.length) {
+          return { points: [], error: "请填写点位偏移，例如 0,5,10,15,20。", truncated: false, autoStep: false };
+        }
+
+        if (tokens.length === 1) {
+          const step = Number(tokens[0]);
+          if (!Number.isFinite(step) || step < 0) {
+            return { points: [], error: "点位偏移格式错误：仅支持大于等于0的数字。", truncated: false, autoStep: false };
+          }
+          return {
+            points: [0, step, step * 2, step * 3, step * 4],
+            error: null,
+            truncated: false,
+            autoStep: true
+          };
+        }
+
+        const points = [];
+        for (const token of tokens) {
+          const n = Number(token);
+          if (!Number.isFinite(n) || n < 0) {
+            return { points: [], error: "点位偏移格式错误：仅支持大于等于0的数字。", truncated: false, autoStep: false };
+          }
+          points.push(n);
+        }
+        return {
+          points: points.slice(0, 5),
+          error: null,
+          truncated: points.length > 5,
+          autoStep: false
+        };
+      }
+
+      function generatePlanPricesFromPoints() {
+        const baseInput = parseOptionalPositive(dom.planBasePriceInput);
+        if (Number.isNaN(baseInput)) {
+          setStatus("参考价输入无效：如填写，必须大于0。", "warn");
+          return;
+        }
+
+        let basePrice = Number.isFinite(baseInput) ? baseInput : null;
+        if (!basePrice) {
+          basePrice = parseInputValue(dom.cnygInput) || parseInputValue(dom.holdAvgInput);
+        }
+        if (!basePrice) {
+          setStatus("请先填写参考价，或先输入积存金价格（可作为参考价）。", "warn");
+          return;
+        }
+
+        const parsedPoints = parsePointOffsets(dom.planPointsInput.value);
+        if (parsedPoints.error) {
+          setStatus(parsedPoints.error, "warn");
+          return;
+        }
+
+        const direction = dom.planDirectionSelect.value === "up" ? "up" : "down";
+
+        for (let i = 1; i <= 5; i += 1) {
+          const priceEl = $(`planPrice${i}`);
+          if (!priceEl) continue;
+
+          if (i <= parsedPoints.points.length) {
+            const offset = parsedPoints.points[i - 1];
+            const generatedPrice = direction === "up" ? basePrice + offset : basePrice - offset;
+            if (!Number.isFinite(generatedPrice) || generatedPrice <= 0) {
+              setStatus(`第${i}档生成失败：价格<=0，请调整参考价或点位。`, "warn");
+              return;
+            }
+            priceEl.value = generatedPrice.toFixed(2);
+          } else {
+            priceEl.value = "";
+          }
+        }
+
+        const suffix = parsedPoints.truncated ? "，已截取前5个点位" : "";
+        const modeText = parsedPoints.autoStep ? "（单值步长已扩展为5档）" : "";
+        setStatus(`已按点位生成挂单价（基准¥${fmtPrice(basePrice)}）${suffix}${modeText}`, "ok");
+      }
+
+      function simulateOrderPlan(holdGram, currentAvg, orders, coeff) {
+        let totalGram = holdGram;
+        const startCost = holdGram * currentAvg;
+        let totalCost = startCost;
+        const rows = [];
+
+        for (const order of orders) {
+          const buyGram = order.mode === "rmb" ? order.amount / order.price : order.amount;
+          const spend = order.mode === "rmb" ? order.amount : order.amount * order.price;
+
+          totalGram += buyGram;
+          totalCost += spend;
+
+          rows.push({
+            index: order.index,
+            price: order.price,
+            xauLevel: coeff ? order.price / coeff : null,
+            mode: order.mode,
+            amount: order.amount,
+            buyGram,
+            spend,
+            totalGram,
+            newAvg: totalCost / totalGram
+          });
+        }
+
+        return {
+          rows,
+          startCost,
+          addedGram: totalGram - holdGram,
+          addedCost: totalCost - holdGram * currentAvg,
+          finalGram: totalGram,
+          finalCost: totalCost,
+          finalAvg: totalCost / totalGram
+        };
+      }
+
+      function evaluateTargetReached(currentAvg, targetAvg, finalAvg) {
+        if (!Number.isFinite(targetAvg)) return null;
+        if (targetAvg < currentAvg) return finalAvg <= targetAvg;
+        if (targetAvg > currentAvg) return finalAvg >= targetAvg;
+        return Math.abs(finalAvg - targetAvg) < 1e-9;
+      }
+
+      function updateComparison() {
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+        const liveCoeff = calcLiveCoeff(xau, cnyg);
+
+        dom.kpiLive.textContent = liveCoeff ? fmtNum(liveCoeff, 6) : "--";
+
+        if (state.coeff && liveCoeff) {
+          const diff = (liveCoeff - state.coeff) / state.coeff;
+          dom.kpiDiff.textContent = fmtPercent(diff);
+          dom.kpiDiff.style.color = Math.abs(diff) > 0.005 ? "var(--warn)" : "var(--ok)";
+        } else {
+          dom.kpiDiff.textContent = "--";
+          dom.kpiDiff.style.color = "#4f3a1b";
+        }
+      }
+
+      function calculateConversion() {
+        const coeff = getActiveCoeff();
+        if (!coeff) {
+          dom.convertResult.textContent = "请先点击“刷新汇率并计算”，或输入后启用手动系数。";
+          return;
+        }
+
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+
+        if (!xau && !cnyg) {
+          dom.convertResult.textContent = "请输入 XAUUSD 或 积存金价格中的任意一个。";
+          updateComparison();
+          return;
+        }
+
+        if (xau && !cnyg) {
+          const out = xau * coeff;
+          dom.cnygInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `估算积存金价格：¥${fmtPrice(out)} / 克`;
+          updateComparison();
+          return;
+        }
+
+        if (!xau && cnyg) {
+          const out = cnyg / coeff;
+          dom.xauInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `估算 XAUUSD：${fmtPrice(out)}`;
+          updateComparison();
+          return;
+        }
+
+        const estByXau = xau * coeff;
+        const delta = cnyg - estByXau;
+        const deltaPct = delta / estByXau;
+        dom.convertResult.textContent = `按当前系数估算：¥${fmtPrice(estByXau)} / 克；当前输入差值：${delta >= 0 ? "+" : ""}${fmtPrice(delta)}（${fmtPercent(deltaPct)}）`;
+        updateComparison();
+      }
+
+      function calculateAveragingTargets(silent = false) {
+        const holdGram = parseInputValue(dom.holdGramInput);
+        const currentAvg = parseInputValue(dom.holdAvgInput);
+        if (!holdGram || !currentAvg) {
+          if (!silent) {
+            dom.avgResult.innerHTML = "请先填写：当前持仓、当前均价（都需大于0）。";
+          }
+          return;
+        }
+
+        const targetAvg = parseOptionalPositive(dom.targetAvgInput);
+        if (Number.isNaN(targetAvg)) {
+          if (!silent) {
+            dom.avgResult.innerHTML = "目标均价输入无效：如填写，必须大于0。";
+          }
+          return;
+        }
+
+        const parsedPlan = parsePlanOrders();
+        if (parsedPlan.error) {
+          if (!silent) {
+            dom.avgResult.innerHTML = parsedPlan.error;
+          }
+          return;
+        }
+        if (!parsedPlan.orders.length) {
+          if (!silent) {
+            dom.avgResult.innerHTML = "请至少填写1单（价格+数量）。";
+          }
+          return;
+        }
+
+        const activeCoeff = getActiveCoeff();
+        const sim = simulateOrderPlan(holdGram, currentAvg, parsedPlan.orders, activeCoeff);
+        const rows = sim.rows.map((item) => {
+          const inputAmount = item.mode === "rmb"
+            ? `${fmtPrice(item.amount)} 元`
+            : `${fmtPrice(item.amount)} g`;
+          return `
+            <tr>
+              <td>第${item.index}单</td>
+              <td>${fmtPrice(item.price)}</td>
+              <td>${item.xauLevel ? fmtPrice(item.xauLevel) : "--"}</td>
+              <td>${item.mode === "rmb" ? "按金额" : "按克数"}</td>
+              <td>${inputAmount}</td>
+              <td>${fmtPrice(item.buyGram)} g</td>
+              <td>${fmtPrice(item.spend)}</td>
+              <td>${fmtPrice(item.totalGram)} g</td>
+              <td>${fmtPrice(item.newAvg)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const coeffInfo = activeCoeff
+          ? `当前计算系数：${fmtNum(activeCoeff, 6)}（${state.manualCoeffEnabled ? "手动" : "自动"}）`
+          : "当前系数未就绪，请先刷新汇率（XAUUSD 点位会显示为 --）。";
+
+        let targetInfo = "目标均价：未设置（仅做计划模拟）";
+        if (Number.isFinite(targetAvg)) {
+          const reached = evaluateTargetReached(currentAvg, targetAvg, sim.finalAvg);
+          const diff = sim.finalAvg - targetAvg;
+          const diffLabel = `${diff >= 0 ? "+" : ""}${fmtPrice(diff)}`;
+          targetInfo = `目标均价：¥${fmtPrice(targetAvg)} / 克；最终偏差：${diffLabel} / 克；${reached ? "达到目标" : "未达到目标"}`;
+        }
+
+        dom.avgResult.innerHTML = `
+          <div class="avg-rule">
+            ${coeffInfo}<br>
+            当前持仓成本：¥${fmtPrice(sim.startCost)}；计划追加：¥${fmtPrice(sim.addedCost)}，约 ${fmtPrice(sim.addedGram)} g；执行后总持仓成本：¥${fmtPrice(sim.finalCost)}。<br>
+            执行后总持仓约 ${fmtPrice(sim.finalGram)} g，均价约 ¥${fmtPrice(sim.finalAvg)} / 克。<br>
+            ${targetInfo}
+          </div>
+          <div class="history">
+            <table>
+              <thead>
+                <tr>
+                  <th>委托</th>
+                  <th>挂单价(元/克)</th>
+                  <th>对应XAUUSD点位</th>
+                  <th>买入方式</th>
+                  <th>输入数量</th>
+                  <th>预计买入克重</th>
+                  <th>预计花费(元)</th>
+                  <th>成交后总克重</th>
+                  <th>成交后均价</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function readHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          const arr = JSON.parse(raw || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeHistory(list) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      }
+
+      function renderHistory() {
+        const list = readHistory();
+        if (!list.length) {
+          dom.historyBody.innerHTML = `<tr><td colspan="7" class="muted">暂无数据</td></tr>`;
+          return;
+        }
+        dom.historyBody.innerHTML = list.map((item) => `
+          <tr>
+            <td>${item.time || "--"}</td>
+            <td>${item.usdcny || "--"}</td>
+            <td>${item.coeff || "--"}</td>
+            <td>${item.xau || "--"}</td>
+            <td>${item.cnyg || "--"}</td>
+            <td>${item.liveCoeff || "--"}</td>
+            <td>${item.diff || "--"}</td>
+          </tr>
+        `).join("");
+      }
+
+      function saveSnapshot() {
+        if (!state.coeff || !state.usdcny) {
+          setStatus("没有可保存的系数，请先刷新。", "warn");
+          return;
+        }
+
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+        const liveCoeff = calcLiveCoeff(xau, cnyg);
+        const diff = state.coeff && liveCoeff ? (liveCoeff - state.coeff) / state.coeff : null;
+
+        const item = {
+          time: nowLabel(),
+          usdcny: fmtNum(state.usdcny, 4),
+          coeff: fmtNum(state.coeff, 6),
+          xau: xau ? fmtPrice(xau) : "--",
+          cnyg: cnyg ? fmtPrice(cnyg) : "--",
+          liveCoeff: liveCoeff ? fmtNum(liveCoeff, 6) : "--",
+          diff: Number.isFinite(diff) ? fmtPercent(diff) : "--"
+        };
+
+        const list = [item, ...readHistory()].slice(0, 10);
+        writeHistory(list);
+        renderHistory();
+        setStatus("已保存快照到本地历史。", "ok");
+      }
+
+      async function refreshRate() {
+        dom.refreshBtn.disabled = true;
+        setStatus("正在获取 USD/CNY...", "");
+        try {
+          const { rate, source, stamp } = await fetchUSDCNY();
+          state.usdcny = rate;
+          state.source = source;
+          state.updatedAt = typeof stamp === "string" ? stamp : nowLabel();
+          state.coeff = rate / GRAMS_PER_TROY_OUNCE;
+          refreshDisplay();
+          updateComparison();
+          calculateAveragingTargets(true);
+          setStatus("汇率已更新，系数计算完成。", "ok");
+        } catch (err) {
+          setStatus(`获取失败：${err.message || "未知错误"}`, "warn");
+        } finally {
+          dom.refreshBtn.disabled = false;
+        }
+      }
+
+      async function copyCoeff() {
+        const coeff = getActiveCoeff();
+        if (!coeff) {
+          setStatus("没有可复制的系数，请先刷新。", "warn");
+          return;
+        }
+        const text = coeff.toFixed(6);
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus(`已复制系数：${text}`, "ok");
+        } catch {
+          setStatus(`复制失败，请手动复制：${text}`, "warn");
+        }
+      }
+
+      function enableManualCoeff() {
+        const manual = parseInputValue(dom.manualCoeffInput);
+        if (!manual) {
+          setStatus("请先输入大于0的手动系数。", "warn");
+          return;
+        }
+        state.manualCoeff = manual;
+        state.manualCoeffEnabled = true;
+        refreshDisplay();
+        updateComparison();
+        calculateAveragingTargets(true);
+        setStatus(`已启用手动系数：${manual.toFixed(6)}`, "ok");
+      }
+
+      function disableManualCoeff() {
+        state.manualCoeffEnabled = false;
+        refreshDisplay();
+        updateComparison();
+        calculateAveragingTargets(true);
+        setStatus("已切回自动系数。", "");
+      }
+
+      function clearInputs() {
+        dom.xauInput.value = "";
+        dom.cnygInput.value = "";
+        dom.convertResult.textContent = "输入任意一个价格，点击“按当前系数计算”。";
+        updateComparison();
+      }
+
+      function clearAveragingInputs() {
+        dom.targetAvgInput.value = "";
+        dom.planBasePriceInput.value = "";
+        dom.planPointsInput.value = "0,5,10,15,20";
+        dom.planDirectionSelect.value = "down";
+        for (let i = 1; i <= 5; i += 1) {
+          const p = $(`planPrice${i}`);
+          const t = $(`planType${i}`);
+          const a = $(`planAmount${i}`);
+          if (p) p.value = "";
+          if (t) t.value = "rmb";
+          if (a) a.value = "";
+        }
+        dom.avgResult.innerHTML = "填写至少1单后点击“计算5单计划”。";
+      }
+
+      function clearHistory() {
+        writeHistory([]);
+        renderHistory();
+        setStatus("历史已清空。", "");
+      }
+
+      dom.refreshBtn.addEventListener("click", refreshRate);
+      dom.copyBtn.addEventListener("click", copyCoeff);
+      dom.calcBtn.addEventListener("click", calculateConversion);
+      dom.clearBtn.addEventListener("click", clearInputs);
+      dom.useManualCoeffBtn.addEventListener("click", enableManualCoeff);
+      dom.disableManualCoeffBtn.addEventListener("click", disableManualCoeff);
+      dom.genPriceBtn.addEventListener("click", generatePlanPricesFromPoints);
+      dom.avgCalcBtn.addEventListener("click", calculateAveragingTargets);
+      dom.avgClearBtn.addEventListener("click", clearAveragingInputs);
+      dom.saveBtn.addEventListener("click", saveSnapshot);
+      dom.clearHistoryBtn.addEventListener("click", clearHistory);
+
+      dom.xauInput.addEventListener("input", updateComparison);
+      dom.cnygInput.addEventListener("input", updateComparison);
+
+      renderHistory();
+      refreshRate();
+    })();
+  </script>
+</body>
+</html>
