@@ -1,0 +1,10 @@
+{
+  "appId": "com.jinshifu.app",
+  "appName": "金师傅",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false
+    }
+  }
+}

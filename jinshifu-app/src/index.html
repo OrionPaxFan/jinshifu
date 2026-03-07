@@ -1,0 +1,2638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>金师傅 · 黄金系数助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5efe3;
+      --bg-soft: #efe4cf;
+      --panel: #fff9ef;
+      --ink: #2e261b;
+      --muted: #7f705b;
+      --line: #decaa0;
+      --gold-1: #b5892f;
+      --gold-2: #ebc76a;
+      --gold-3: #89641d;
+      --ok: #206439;
+      --warn: #8a4c1b;
+      --shadow: 0 12px 30px rgba(87, 62, 20, 0.14);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #fff4d7 0%, transparent 42%),
+        radial-gradient(circle at 90% 80%, #f7ddb3 0%, transparent 38%),
+        linear-gradient(135deg, var(--bg), var(--bg-soft));
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 34vmax;
+      height: 34vmax;
+      border-radius: 999px;
+      filter: blur(38px);
+      opacity: 0.34;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      background: #ffd98a;
+      top: -10vmax;
+      left: -6vmax;
+    }
+
+    body::after {
+      background: #e2b869;
+      bottom: -12vmax;
+      right: -7vmax;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14px, -10px, 0) scale(1.08); }
+    }
+
+    .wrap {
+      width: min(1080px, 94vw);
+      margin: 26px auto 40px;
+      animation: reveal 0.55s ease both;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      gap: 12px;
+      padding: 22px 22px 18px;
+      background: linear-gradient(135deg, #fff6e4, #f5e7c4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Playfair Display", "Noto Sans SC", serif;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 7px 12px;
+      border: 1px solid #e1c68e;
+      background: rgba(255, 251, 241, 0.9);
+      color: #72572d;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .hero .sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #dec596;
+      background: rgba(255, 248, 231, 0.88);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #5f4f37;
+    }
+
+    .grid {
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(80, 57, 17, 0.08);
+      animation: reveal 0.45s ease both;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      font-size: 18px;
+      font-family: "Manrope", "Noto Sans SC", sans-serif;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid #ead6b2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2::before {
+      content: "";
+      width: 6px;
+      height: 20px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #d8a647, #aa7122);
+      box-shadow: 0 2px 8px rgba(130, 90, 20, 0.2);
+    }
+
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    .ad-card {
+      background: linear-gradient(135deg, #fff8ea, #fff1d7);
+    }
+
+    .ad-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-chip {
+      border: 1px solid #dbbf8e;
+      background: #fff8ea;
+      color: #6e5835;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-chip.ok {
+      color: #1f693d;
+      border-color: #7eb390;
+      background: #ecfff1;
+    }
+
+    .status-chip.warn {
+      color: #8a4c1b;
+      border-color: #e0a66f;
+      background: #fff6ed;
+    }
+
+    .ad-slot {
+      min-height: 82px;
+      border: 1px dashed #cda96c;
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 248, 230, 0.9);
+      color: #6f5833;
+      font-size: 13px;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ad-slot.ok {
+      border-style: solid;
+      border-color: #7eb390;
+      background: #ecfff1;
+      color: #1f693d;
+    }
+
+    .ad-slot.warn {
+      border-style: solid;
+      border-color: #e0a66f;
+      background: #fff7ee;
+      color: #8a4c1b;
+    }
+
+    .stat {
+      margin: 2px 0 12px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: clamp(34px, 4vw, 52px);
+      line-height: 1;
+      color: var(--gold-3);
+      letter-spacing: 0.5px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-price-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(110px, auto);
+      align-items: end;
+    }
+
+    .quick-price-row .field-inline-action {
+      margin-bottom: 10px;
+    }
+
+    .quick-price-row .field-inline-action button {
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .holdings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .holdings-row .field {
+      min-width: 0;
+      margin-bottom: 10px;
+    }
+
+    .holdings-row .field-hold-gram {
+      flex: 0.8 1 120px;
+    }
+
+    .holdings-row .field-hold-avg {
+      flex: 1 1 155px;
+    }
+
+    .holdings-row .field-hold-cost {
+      flex: 1.6 1 230px;
+    }
+
+    .holdings-row .field-hold-actions {
+      flex: 0 0 236px;
+    }
+
+    .holdings-row .field-hold-actions .holding-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .holdings-row .field-hold-actions button {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .plan-controls-row {
+      display: grid;
+      grid-template-columns:
+        minmax(160px, 1.1fr)
+        minmax(120px, 0.8fr)
+        minmax(120px, 0.8fr)
+        minmax(150px, 0.95fr)
+        minmax(280px, 2.2fr);
+      gap: 10px;
+      align-items: end;
+      margin-top: 2px;
+    }
+
+    .point-config-panel {
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding: 14px;
+      border: 1px solid #d8bf8f;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fffaf0, #fff2dc);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(130, 90, 20, 0.08);
+    }
+
+    .point-config-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .point-config-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b5531;
+      letter-spacing: 0.2px;
+    }
+
+    .plan-controls-row .field {
+      margin-bottom: 10px;
+    }
+
+    .plan-controls-row .field-action button {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+    }
+
+    .plan-controls-row .field-points-inline {
+      margin-bottom: 4px;
+    }
+
+    .plan-note {
+      margin: 2px 2px 2px;
+      font-size: 12px;
+      color: #6f6047;
+    }
+
+    .budget-inline-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.1fr) minmax(180px, 1fr) minmax(200px, 1fr);
+      gap: 10px;
+      align-items: end;
+      margin-top: 8px;
+    }
+
+    .budget-inline-row .field {
+      margin-bottom: 6px;
+    }
+
+    .budget-inline-row .field-action button {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+    }
+
+    .budget-note {
+      margin-top: 2px;
+      padding: 10px 12px;
+      border: 1px dashed #d4bb8d;
+      border-radius: 10px;
+      background: #fff8ea;
+      color: #6d5d45;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .submodule {
+      margin-top: 6px;
+      margin-bottom: 10px;
+      padding: 14px;
+      border: 1px solid #dcc39a;
+      border-radius: 14px;
+      background: #fffdf8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .submodule-title {
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b5531;
+      letter-spacing: 0.2px;
+    }
+
+    .holding-summary {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border: 1px dashed #d8bf8f;
+      border-radius: 10px;
+      background: #fff8ea;
+      font-size: 12px;
+      color: #6f6047;
+      line-height: 1.6;
+    }
+
+    .hold-target-row {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .hold-target-row .field-target-avg {
+      flex: 0 1 250px;
+      max-width: 260px;
+    }
+
+    .hold-target-row .field-target-avg input {
+      font-size: 14px;
+      padding: 9px 10px;
+    }
+
+    .select-premium {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 36px !important;
+      border-color: #cfb27f !important;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2382622f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"),
+        linear-gradient(180deg, #fffdf7, #fff3de) !important;
+      background-repeat: no-repeat, no-repeat !important;
+      background-position: right 11px center, 0 0 !important;
+      background-size: 14px 14px, 100% 100% !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .select-premium:focus {
+      border-color: #b7832f !important;
+      box-shadow: 0 0 0 3px rgba(183, 131, 47, 0.18) !important;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: #5e503b;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d8bf8f;
+      background: #fffdf7;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #c19030;
+      box-shadow: 0 0 0 3px rgba(193, 144, 48, 0.16);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: saturate(1.04);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.12);
+      transform: none;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color: #fffdf6;
+      box-shadow: 0 10px 20px rgba(130, 90, 20, 0.2);
+    }
+
+    .btn-ghost {
+      background: #fff7e4;
+      border: 1px solid #d6be8f;
+      color: #644f2f;
+    }
+
+    .btn-highlight {
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color: #fffdf6;
+      border-color: transparent;
+      box-shadow: 0 10px 20px rgba(130, 90, 20, 0.2);
+    }
+
+    .result {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed #d6bf93;
+      background: #fffdf8;
+      font-family: "Manrope", "Noto Sans SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #665843;
+      padding: 8px 10px;
+      border: 1px dashed #d7be90;
+      border-radius: 10px;
+      background: #fff8ea;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .compare-grid.compact {
+      margin-top: 10px;
+    }
+
+    .kpi {
+      border: 1px solid #dfc79a;
+      border-radius: 14px;
+      background: #fffaf0;
+      padding: 12px;
+    }
+
+    .kpi .name {
+      font-size: 12px;
+      color: #6b5e49;
+    }
+
+    .kpi .val {
+      margin-top: 6px;
+      font-family: "Manrope", sans-serif;
+      font-size: 23px;
+      font-weight: 800;
+      color: #4f3a1b;
+    }
+
+    .compare-grid.compact .kpi .val {
+      font-size: 20px;
+    }
+
+    .tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7a6a52;
+      line-height: 1.5;
+    }
+
+    .history {
+      margin-top: 10px;
+      overflow: auto;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      background: #fffdf8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .avg-result {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px dashed #d7bf90;
+      border-radius: var(--radius-sm);
+      background: #fffdf8;
+    }
+
+    .avg-rule {
+      font-size: 13px;
+      color: #6d5d45;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .plan-input {
+      margin-top: 12px;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      overflow: auto;
+      background: #fffdf8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    .plan-input table {
+      min-width: 760px;
+    }
+
+    .mini-input,
+    .mini-select {
+      width: 100%;
+      min-width: 130px;
+      border: 1px solid #d8bf8f;
+      border-radius: 10px;
+      background: #fffdf7;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      padding: 8px 9px;
+      outline: none;
+    }
+
+    .mini-input:focus,
+    .mini-select:focus {
+      border-color: #c19030;
+      box-shadow: 0 0 0 3px rgba(193, 144, 48, 0.14);
+    }
+
+    .mini-input[readonly] {
+      background: #f7f1e0;
+      color: #75664d;
+      cursor: not-allowed;
+    }
+
+    .mini-input:disabled,
+    .mini-select:disabled {
+      background: #f0e6cf;
+      color: #9a8d76;
+      cursor: not-allowed;
+    }
+
+    .btn-row-apply {
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff2d2;
+      border: 1px solid #d6be8f;
+      color: #6a522f;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid #f0e2c8;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 700;
+      color: #6f614c;
+      background: #fff5df;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 900px) {
+      .span-5,
+      .span-6,
+      .span-7 {
+        grid-column: span 12;
+      }
+      .row,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-price-row {
+        grid-template-columns: 1fr;
+      }
+      .quick-price-row .field-inline-action button {
+        width: 100%;
+      }
+      .holdings-row {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .hold-target-row {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .hold-target-row .field-target-avg {
+        max-width: none;
+      }
+      .holdings-row .field-hold-actions {
+        flex: 1 1 auto;
+      }
+      .holdings-row .field-hold-actions .holding-actions {
+        grid-template-columns: 1fr;
+      }
+      .plan-controls-row {
+        grid-template-columns: 1fr;
+      }
+      .plan-controls-row .field-action button {
+        width: 100%;
+      }
+      .budget-inline-row {
+        grid-template-columns: 1fr;
+      }
+      .budget-inline-row .field-action button {
+        width: 100%;
+      }
+      .point-config-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero {
+        padding: 18px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .stat {
+        font-size: clamp(30px, 12vw, 42px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="brand-head">
+        <h1>金师傅 · 黄金系数助手</h1>
+        <span class="hero-badge">JINSHIFU / v1</span>
+      </div>
+      <div class="sub">
+        面向国内用户的黄金系数工具：盯汇率、算系数、做补仓计划，一页完成。<br>
+        公式：<strong>系数 = USD/CNY ÷ 31.1034768</strong>，估算：<strong>积存金(元/克) = XAUUSD × 系数</strong>
+      </div>
+      <div class="hero-meta">
+        <span class="pill">App：金师傅</span>
+        <span class="pill">盎司克换算：31.1034768</span>
+        <span class="pill" id="rateSource">数据源：等待刷新</span>
+        <span class="pill" id="rateTime">更新时间：--</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12 ad-card" style="animation-delay:.04s">
+        <h2>首页广告位</h2>
+        <div class="ad-status-row">
+          <div class="status-chip" id="adBridgeState">原生广告桥：待检测</div>
+          <div class="status-chip" id="adPlatformState">广告系统：已预留（暂未启用）</div>
+        </div>
+        <div class="ad-slot" id="adPlaceholder">
+          首页广告位已预留，当前版本不接入广告 SDK。后续可直接升级为穿山甲/优量汇等国内广告平台。
+        </div>
+      </article>
+
+      <article class="card span-6" style="animation-delay:.06s">
+        <h2>实际系数</h2>
+        <div class="stat" id="coeffDisplay">0.000000</div>
+        <div class="muted" id="usdcnyDisplay">USD/CNY：--</div>
+        <div class="muted" id="activeCoeffMode">当前计算使用：理论系数 --</div>
+        <div class="compare-grid compact">
+          <div class="kpi">
+            <div class="name">理论系数</div>
+            <div class="val" id="kpiTheory">--</div>
+          </div>
+          <div class="kpi">
+            <div class="name">手动系数</div>
+            <div class="val" id="kpiLive">--</div>
+          </div>
+          <div class="kpi">
+            <div class="name">偏差</div>
+            <div class="val" id="kpiDiff">--</div>
+          </div>
+        </div>
+        <div class="tip">
+          实盘系数 = 积存金(元/克) ÷ XAUUSD。<br>
+        </div>
+        <div class="actions">
+          <button id="refreshBtn" class="btn-main">刷新汇率并计算</button>
+        </div>
+        <div class="status" id="coeffStatusText">等待操作</div>
+      </article>
+
+      <article class="card span-6" style="animation-delay:.1s">
+        <h2>快速换算</h2>
+        <div class="row quick-price-row">
+          <div class="field">
+            <label for="xauInput">XAUUSD（美元/盎司）</label>
+            <input id="xauInput" type="number" inputmode="decimal" step="0.01" >
+          </div>
+          <div class="field">
+            <label for="cnygInput">积存金（元/克）</label>
+            <input id="cnygInput" type="number" inputmode="decimal" step="0.01" >
+          </div>
+          <div class="field field-inline-action">
+            <label>&nbsp;</label>
+            <button id="clearBtn" class="btn-ghost">清除</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="manualCoeffInput">手动系数（可自己填写）</label>
+          <input id="manualCoeffInput" type="number" inputmode="decimal" step="0.000001" placeholder="例如 0.221500">
+        </div>
+        <div class="actions">
+          <button id="calcBtn" class="btn-main">启用理论系数计算</button>
+          <button id="useManualCoeffBtn" class="btn-ghost">启用手动系数</button>
+          <button id="clearCoeffBtn" class="btn-ghost">清空系数</button>
+        </div>
+        <div class="result" id="convertResult">
+          启用任意系数可直接换算,手动系数可以通过换算自动得出,启用手动系数后会自动保存至次日凌晨2:30。
+        </div>
+        <div class="status" id="convertStatusText">快速换算就绪</div>
+      </article>
+
+      <article class="card span-12" style="animation-delay:.15s">
+        <h2>补仓计划</h2>
+        <div class="submodule">
+          <div class="submodule-title">个人当前仓位</div>
+          <div class="holdings-row">
+            <div class="field field-hold-gram">
+              <label for="holdGramInput">当前持仓（克）</label>
+              <input id="holdGramInput" type="number" inputmode="decimal" step="0.01" placeholder="默认0">
+            </div>
+            <div class="field field-hold-avg">
+              <label for="holdAvgInput">持仓均价（元/克）</label>
+              <input id="holdAvgInput" type="number" inputmode="decimal" step="0.01" placeholder="默认0">
+            </div>
+            <div class="field field-hold-cost">
+              <label for="holdCostInput">持仓成本（元）</label>
+              <input id="holdCostInput" type="number" inputmode="decimal" step="0.01" placeholder="自动=持仓×均价" readonly>
+            </div>
+            <div class="field field-hold-actions">
+              <label>&nbsp;</label>
+              <div class="holding-actions">
+                <button id="saveHoldingBtn" class="btn-ghost" disabled>保存当前仓位</button>
+                <button id="clearHoldingBtn" class="btn-ghost" disabled>清除</button>
+              </div>
+            </div>
+          </div>
+          <div class="hold-target-row">
+            <div class="field field-target-avg">
+              <label for="targetAvgInput">目标均价（可选，元/克）</label>
+              <input id="targetAvgInput" type="number" inputmode="decimal" step="0.01" >
+            </div>
+          </div>
+          <div class="holding-summary" id="holdingSummaryText">填写克数和均价后，将自动计算持仓成本。</div>
+          <div class="status" id="holdingStatusText">当前持仓输入校验就绪。</div>
+        </div>
+        <div class="point-config-panel">
+          <div class="point-config-head">
+            <div class="point-config-title">点位配置</div>
+            <div class="muted">待定。</div>
+          </div>
+          <div class="plan-controls-row">
+            <div class="field">
+              <label for="planBasePriceInput">参考点位（XAUUSD）</label>
+              <input id="planBasePriceInput" type="number" inputmode="decimal" step="0.01" min="0" >
+            </div>
+            <div class="field">
+              <label for="planOrderCountSelect">委托单数（1-5）</label>
+              <select id="planOrderCountSelect" class="select-premium">
+                <option value="1">1单</option>
+                <option value="2">2单</option>
+                <option value="3">3单</option>
+                <option value="4">4单</option>
+                <option value="5" selected>5单</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="planStepInput">步长（XAUUSD）</label>
+              <input id="planStepInput" type="number" inputmode="decimal" step="0.1" placeholder="例如 5">
+            </div>
+            <div class="field field-action">
+              <label>&nbsp;</label>
+              <button id="fillPointsBtn" class="btn-ghost">按步长填充点位</button>
+            </div>
+            <div class="field field-points-inline">
+              <label for="planPointsInput">点位偏移（XAUUSD，逗号分隔）</label>
+              <input id="planPointsInput" type="text" inputmode="decimal" placeholder="例如 0,5,10,-5（负数需手动逗号输入）" value="0,5,10,15,20">
+            </div>
+          </div>
+          <div class="muted plan-note">提示：支持单值步长（如填 5）和逗号分隔点位（如 -10,-5,0,5,10）。负数仅支持手动逗号输入，且点位需按从小到大排序。</div>
+          <div class="row">
+            <div class="field">
+              <label for="planDirectionSelect">生成方向</label>
+              <select id="planDirectionSelect" class="select-premium">
+                <option value="down">向下挂单（XAUUSD参考价 - 点位）</option>
+                <option value="up">向上挂单（XAUUSD参考价 + 点位）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <button id="genPriceBtn" class="btn-ghost">按XAU点位生成挂单价</button>
+            </div>
+          </div>
+          <div class="budget-inline-row">
+            <div class="field">
+              <label for="planBudgetInput">当前补仓总预算（元）</label>
+              <input id="planBudgetInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例如 20000">
+            </div>
+            <div class="field">
+              <label for="planBudgetModeSelect">预算分配方式</label>
+              <select id="planBudgetModeSelect" class="select-premium">
+                <option value="equal">等额分配</option>
+                <option value="increase">递增分配（后面单更多）</option>
+                <option value="decrease">递减分配（前面单更多）</option>
+              </select>
+            </div>
+            <div class="field field-action">
+              <label>&nbsp;</label>
+              <button id="allocateBudgetBtn" class="btn-ghost">一键分配金额到X单</button>
+            </div>
+          </div>
+          <div class="budget-note">会自动将前X单设为“按金额(元)”并回填买入数量。</div>
+          <div class="status" id="pointStatusText">点位配置就绪</div>
+        </div>
+        <div class="status" id="planStatusText">补仓参数就绪</div>
+        <div class="plan-input">
+          <table>
+            <thead>
+              <tr>
+                <th>委托</th>
+                <th>XAUUSD点位</th>
+                <th>目标买入价(元/克)</th>
+                <th>买入方式</th>
+                <th>买入数量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>第1单</td>
+                <td><input id="planXau1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2900"></td>
+                <td><input id="planPrice1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
+                <td>
+                  <select id="planType1" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第2单</td>
+                <td><input id="planXau2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2895"></td>
+                <td><input id="planPrice2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
+                <td>
+                  <select id="planType2" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第3单</td>
+                <td><input id="planXau3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2890"></td>
+                <td><input id="planPrice3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
+                <td>
+                  <select id="planType3" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第4单</td>
+                <td><input id="planXau4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2885"></td>
+                <td><input id="planPrice4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
+                <td>
+                  <select id="planType4" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+              <tr>
+                <td>第5单</td>
+                <td><input id="planXau5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2880"></td>
+                <td><input id="planPrice5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
+                <td>
+                  <select id="planType5" class="mini-select">
+                    <option value="rmb">按金额(元)</option>
+                    <option value="gram">按克数(g)</option>
+                  </select>
+                </td>
+                <td><input id="planAmount5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="avgCalcBtn" class="btn-main">计算5单计划</button>
+          <button id="avgClearBtn" class="btn-ghost">清空计划单</button>
+        </div>
+        <div class="avg-result" id="avgResult">
+          填写至少1单后点击“计算X单计划”。
+        </div>
+      </article>
+      <article class="card span-12" style="animation-delay:.18s">
+        <h2>本地历史（最近10条）</h2>
+        <div class="actions">
+          <button id="saveBtn" class="btn-main">保存当前快照</button>
+          <button id="clearHistoryBtn" class="btn-ghost">清空历史</button>
+        </div>
+        <div class="status" id="historyStatusText">历史模块就绪</div>
+        <div class="history">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>USD/CNY</th>
+                <th>理论系数</th>
+                <th>XAUUSD</th>
+                <th>积存金(元/克)</th>
+                <th>实盘系数</th>
+                <th>偏差</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="8" class="muted">暂无数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const GRAMS_PER_TROY_OUNCE = 31.1034768;
+      const HISTORY_KEY = "gold_coeff_history_v1";
+      const MANUAL_COEFF_KEY = "gold_manual_coeff_v1";
+      const HOLDING_PROFILE_KEY = "gold_holding_profile_v1";
+
+      const $ = (id) => document.getElementById(id);
+
+      const dom = {
+        coeffDisplay: $("coeffDisplay"),
+        usdcnyDisplay: $("usdcnyDisplay"),
+        rateSource: $("rateSource"),
+        rateTime: $("rateTime"),
+        coeffStatusText: $("coeffStatusText"),
+        convertStatusText: $("convertStatusText"),
+        pointStatusText: $("pointStatusText"),
+        planStatusText: $("planStatusText"),
+        historyStatusText: $("historyStatusText"),
+        activeCoeffMode: $("activeCoeffMode"),
+        xauInput: $("xauInput"),
+        cnygInput: $("cnygInput"),
+        manualCoeffInput: $("manualCoeffInput"),
+        holdGramInput: $("holdGramInput"),
+        holdAvgInput: $("holdAvgInput"),
+        holdCostInput: $("holdCostInput"),
+        holdingSummaryText: $("holdingSummaryText"),
+        holdingStatusText: $("holdingStatusText"),
+        targetAvgInput: $("targetAvgInput"),
+        planBasePriceInput: $("planBasePriceInput"),
+        planPointsInput: $("planPointsInput"),
+        planOrderCountSelect: $("planOrderCountSelect"),
+        planStepInput: $("planStepInput"),
+        planBudgetInput: $("planBudgetInput"),
+        planBudgetModeSelect: $("planBudgetModeSelect"),
+        planDirectionSelect: $("planDirectionSelect"),
+        convertResult: $("convertResult"),
+        avgResult: $("avgResult"),
+        kpiTheory: $("kpiTheory"),
+        kpiLive: $("kpiLive"),
+        kpiDiff: $("kpiDiff"),
+        adBridgeState: $("adBridgeState"),
+        adPlatformState: $("adPlatformState"),
+        adPlaceholder: $("adPlaceholder"),
+        historyBody: $("historyBody"),
+        refreshBtn: $("refreshBtn"),
+        calcBtn: $("calcBtn"),
+        clearBtn: $("clearBtn"),
+        clearCoeffBtn: $("clearCoeffBtn"),
+        useManualCoeffBtn: $("useManualCoeffBtn"),
+        genPriceBtn: $("genPriceBtn"),
+        fillPointsBtn: $("fillPointsBtn"),
+        allocateBudgetBtn: $("allocateBudgetBtn"),
+        avgCalcBtn: $("avgCalcBtn"),
+        avgClearBtn: $("avgClearBtn"),
+        saveHoldingBtn: $("saveHoldingBtn"),
+        clearHoldingBtn: $("clearHoldingBtn"),
+        saveBtn: $("saveBtn"),
+        clearHistoryBtn: $("clearHistoryBtn")
+      };
+
+      const state = {
+        usdcny: null,
+        coeff: null,
+        liveCoeff: null,
+        manualCoeff: null,
+        manualCoeffExpiresAt: null,
+        manualCoeffEnabled: false,
+        source: "",
+        updatedAt: ""
+      };
+
+      function setAdChip(el, message, type = "") {
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove("ok", "warn");
+        if (type) el.classList.add(type);
+      }
+
+      function setAdPlaceholder(message, type = "") {
+        if (!dom.adPlaceholder) return;
+        dom.adPlaceholder.textContent = message;
+        dom.adPlaceholder.classList.remove("ok", "warn");
+        if (type) dom.adPlaceholder.classList.add(type);
+      }
+
+      function setupAdBridge() {
+        const hasAndroidBridge = typeof window.JinShiFuNativeAds !== "undefined";
+        const adEnabled = hasAndroidBridge
+          && typeof window.JinShiFuNativeAds.isAdEnabled === "function"
+          && !!window.JinShiFuNativeAds.isAdEnabled();
+        if (hasAndroidBridge) {
+          setAdChip(dom.adBridgeState, "原生广告桥：已连接", "ok");
+          if (adEnabled) {
+            setAdPlaceholder("正在请求首页 Banner 广告...", "");
+          } else {
+            setAdChip(dom.adPlatformState, "广告系统：预留完成（未启用）", "ok");
+            setAdPlaceholder("当前版本广告已预留但未启用，App 可正常上架与使用。", "ok");
+          }
+          if (adEnabled && typeof window.JinShiFuNativeAds.reloadBanner === "function") {
+            try {
+              window.JinShiFuNativeAds.reloadBanner();
+            } catch {
+              // ignore bridge call errors
+            }
+          }
+        } else {
+          setAdChip(dom.adBridgeState, "原生广告桥：未检测到（浏览器调试模式）", "warn");
+          setAdChip(dom.adPlatformState, "广告系统：预留完成（未启用）", "");
+          setAdPlaceholder("当前为网页预览模式；广告功能已预留，未启用 SDK。", "");
+        }
+
+        window.JinShifuAds = {
+          onBannerLoading() {
+            setAdPlaceholder("广告加载中，请稍候...", "");
+          },
+          onBannerLoaded() {
+            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（已填充）", "ok");
+            setAdPlaceholder("广告位已加载完成。", "ok");
+          },
+          onBannerFailed(code, message) {
+            const detail = `${code || "unknown"} ${message || ""}`.trim();
+            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（加载失败）", "warn");
+            setAdPlaceholder(`广告加载失败：${detail}。可检查广告位状态或流量时段。`, "warn");
+          },
+          onBannerClicked() {
+            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（已点击）", "ok");
+          }
+        };
+      }
+
+      function setStatus(message, type = "", scope = "coeff") {
+        const map = {
+          coeff: dom.coeffStatusText,
+          convert: dom.convertStatusText,
+          point: dom.pointStatusText,
+          plan: dom.planStatusText,
+          history: dom.historyStatusText
+        };
+        const el = map[scope] || dom.coeffStatusText;
+        if (!el) return;
+        el.textContent = message;
+        el.className = `status ${type}`.trim();
+      }
+
+      function setHoldingValidationStatus(message, type = "") {
+        if (!dom.holdingStatusText) return;
+        dom.holdingStatusText.textContent = message;
+        dom.holdingStatusText.className = `status ${type}`.trim();
+      }
+
+      function nextDayExpiry230(baseTime = Date.now()) {
+        const d = new Date(baseTime);
+        d.setDate(d.getDate() + 1);
+        d.setHours(2, 30, 0, 0);
+        return d.getTime();
+      }
+
+      function readStoredManualCoeff() {
+        try {
+          const raw = localStorage.getItem(MANUAL_COEFF_KEY);
+          if (!raw) return null;
+
+          // 兼容旧格式：直接存一个数字
+          const legacyNum = Number(raw);
+          if (Number.isFinite(legacyNum) && legacyNum > 0) {
+            const expiresAt = nextDayExpiry230();
+            localStorage.setItem(MANUAL_COEFF_KEY, JSON.stringify({ value: legacyNum, expiresAt }));
+            return { value: legacyNum, expiresAt };
+          }
+
+          const parsed = JSON.parse(raw);
+          const value = Number(parsed?.value);
+          const expiresAt = Number(parsed?.expiresAt);
+          if (!Number.isFinite(value) || value <= 0) {
+            localStorage.removeItem(MANUAL_COEFF_KEY);
+            return null;
+          }
+
+          const effectiveExpiry = Number.isFinite(expiresAt) && expiresAt > 0 ? expiresAt : nextDayExpiry230();
+          if (Date.now() >= effectiveExpiry) {
+            localStorage.removeItem(MANUAL_COEFF_KEY);
+            return null;
+          }
+
+          if (effectiveExpiry !== expiresAt) {
+            localStorage.setItem(MANUAL_COEFF_KEY, JSON.stringify({ value, expiresAt: effectiveExpiry }));
+          }
+          return { value, expiresAt: effectiveExpiry };
+        } catch {
+          return null;
+        }
+      }
+
+      function persistManualCoeff(value) {
+        try {
+          if (Number.isFinite(value) && value > 0) {
+            const expiresAt = nextDayExpiry230();
+            state.manualCoeffExpiresAt = expiresAt;
+            localStorage.setItem(MANUAL_COEFF_KEY, JSON.stringify({ value, expiresAt }));
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function clearStoredManualCoeff() {
+        try {
+          localStorage.removeItem(MANUAL_COEFF_KEY);
+          state.manualCoeffExpiresAt = null;
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function ensureManualCoeffValidity() {
+        if (!Number.isFinite(state.manualCoeffExpiresAt) || state.manualCoeffExpiresAt <= 0) return;
+        if (Date.now() < state.manualCoeffExpiresAt) return;
+
+        state.manualCoeff = null;
+        state.manualCoeffEnabled = false;
+        state.manualCoeffExpiresAt = null;
+        if (dom.manualCoeffInput) dom.manualCoeffInput.value = "";
+        clearStoredManualCoeff();
+      }
+
+      function refreshManualCoeffKpi() {
+        const manual = Number.isFinite(state.manualCoeff) && state.manualCoeff > 0 ? state.manualCoeff : null;
+        dom.kpiLive.textContent = manual ? fmtNum(manual, 6) : "--";
+
+        if (state.coeff && manual) {
+          const diff = (manual - state.coeff) / state.coeff;
+          dom.kpiDiff.textContent = fmtPercent(diff);
+          dom.kpiDiff.style.color = Math.abs(diff) > 0.005 ? "var(--warn)" : "var(--ok)";
+        } else {
+          dom.kpiDiff.textContent = "--";
+          dom.kpiDiff.style.color = "#4f3a1b";
+        }
+      }
+
+      function fmtNum(value, digits = 6) {
+        if (!Number.isFinite(value)) return "--";
+        return Number(value).toLocaleString("zh-CN", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function fmtPrice(value) {
+        if (!Number.isFinite(value)) return "--";
+        return Number(value).toLocaleString("zh-CN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtPercent(value) {
+        if (!Number.isFinite(value)) return "--";
+        const n = value * 100;
+        const sign = n > 0 ? "+" : "";
+        return `${sign}${n.toFixed(3)}%`;
+      }
+
+      function nowLabel() {
+        return new Date().toLocaleString("zh-CN", { hour12: false });
+      }
+
+      async function fetchUSDCNY() {
+        const parseTencentWhStamp = (raw) => {
+          const s = String(raw || "");
+          if (!/^\d{14}$/.test(s)) return nowLabel();
+          const y = s.slice(0, 4);
+          const m = s.slice(4, 6);
+          const d = s.slice(6, 8);
+          const hh = s.slice(8, 10);
+          const mm = s.slice(10, 12);
+          const ss = s.slice(12, 14);
+          return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+        };
+
+        const attempts = [
+          {
+            source: "腾讯外汇 qt.gtimg.cn",
+            run: async () => {
+              const r = await fetch("https://qt.gtimg.cn/q=whUSDCNY", { cache: "no-store" });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const text = await r.text();
+
+              const quoted = text.match(/=\"([^\"]+)\"/);
+              if (!quoted) throw new Error("腾讯外汇返回格式异常");
+              const parts = quoted[1].split("~");
+              const rate = Number(parts[3]);
+              if (!Number.isFinite(rate) || rate <= 0) throw new Error("腾讯外汇 USDCNY 无效");
+
+              return {
+                rate,
+                source: "腾讯外汇 qt.gtimg.cn",
+                stamp: parseTencentWhStamp(parts[5])
+              };
+            }
+          },
+          {
+            source: "open.er-api.com",
+            run: async () => {
+              const r = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const data = await r.json();
+              const rate = data?.rates?.CNY;
+              if (!Number.isFinite(rate)) throw new Error("rates.CNY 无效");
+              return {
+                rate,
+                source: "open.er-api.com",
+                stamp: data?.time_last_update_utc || nowLabel()
+              };
+            }
+          },
+          {
+            source: "frankfurter.app",
+            run: async () => {
+              const r = await fetch("https://api.frankfurter.app/latest?from=USD&to=CNY", { cache: "no-store" });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const data = await r.json();
+              const rate = data?.rates?.CNY;
+              if (!Number.isFinite(rate)) throw new Error("rates.CNY 无效");
+              return {
+                rate,
+                source: "frankfurter.app",
+                stamp: data?.date || nowLabel()
+              };
+            }
+          }
+        ];
+
+        let lastErr = null;
+        for (const item of attempts) {
+          try {
+            return await item.run();
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("汇率接口不可用");
+      }
+
+      function refreshDisplay() {
+        ensureManualCoeffValidity();
+        const activeCoeff = getActiveCoeff();
+        const mode = state.manualCoeffEnabled && state.manualCoeff ? "手动系数" : "理论系数";
+        dom.coeffDisplay.textContent = activeCoeff ? fmtNum(activeCoeff, 6) : "0.000000";
+        dom.usdcnyDisplay.textContent = `USD/CNY：${state.usdcny ? fmtNum(state.usdcny, 4) : "--"}`;
+        dom.activeCoeffMode.textContent = `当前计算使用：${mode} ${activeCoeff ? fmtNum(activeCoeff, 6) : "--"}`;
+        dom.rateSource.textContent = `数据源：${state.source || "--"}`;
+        dom.rateTime.textContent = `更新时间：${state.updatedAt || "--"}`;
+        dom.kpiTheory.textContent = state.coeff ? fmtNum(state.coeff, 6) : "--";
+        refreshManualCoeffKpi();
+        updateManualModeButtons();
+        syncPlanPricesFromXau();
+      }
+
+      function updateManualModeButtons() {
+        const manualMode = state.manualCoeffEnabled && Number.isFinite(state.manualCoeff) && state.manualCoeff > 0;
+        dom.calcBtn.classList.toggle("btn-main", !manualMode);
+        dom.calcBtn.classList.toggle("btn-ghost", manualMode);
+        dom.useManualCoeffBtn.classList.toggle("btn-highlight", manualMode);
+      }
+
+      function parseInputValue(el) {
+        const v = Number(el.value);
+        return Number.isFinite(v) && v > 0 ? v : null;
+      }
+
+      function calcLiveCoeff(xau, cnyg) {
+        if (!Number.isFinite(xau) || xau <= 0 || !Number.isFinite(cnyg) || cnyg <= 0) return null;
+        return cnyg / xau;
+      }
+
+      function getActiveCoeff() {
+        ensureManualCoeffValidity();
+        if (state.manualCoeffEnabled && Number.isFinite(state.manualCoeff) && state.manualCoeff > 0) {
+          return state.manualCoeff;
+        }
+        return Number.isFinite(state.coeff) && state.coeff > 0 ? state.coeff : null;
+      }
+
+      function parseOptionalPositive(el) {
+        const raw = String(el.value || "").trim();
+        if (!raw) return null;
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n <= 0) return Number.NaN;
+        return n;
+      }
+
+      function parseOptionalNonNegative(el) {
+        const raw = String(el.value || "").trim();
+        if (!raw) return 0;
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n < 0) return Number.NaN;
+        return n;
+      }
+
+      function parseOptionalNumber(el) {
+        const raw = String(el.value || "").trim();
+        if (!raw) return 0;
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return Number.NaN;
+        return n;
+      }
+
+      function formatNumberForInput(value, digits = 2, trimZeros = false) {
+        if (!Number.isFinite(value)) return "";
+        const fixed = Number(value).toFixed(digits);
+        return trimZeros ? fixed.replace(/\.?0+$/, "") : fixed;
+      }
+
+      function validateNonNegativeTwoDecimalField(el, label, scope, options = {}) {
+        const { normalize = false, allowEmpty = true } = options;
+        const raw = String(el.value || "").trim();
+        if (!raw) {
+          if (allowEmpty) return { ok: true, empty: true, value: null };
+          setStatus(`${label}输入无效：请填写大于等于0.00的数字（最多2位小数）。`, "warn", scope);
+          return { ok: false, empty: true, value: null };
+        }
+
+        const n = Number(raw);
+        if (!Number.isFinite(n)) {
+          setStatus(`${label}输入无效：请填写数字（最多2位小数）。`, "warn", scope);
+          return { ok: false, empty: false, value: null };
+        }
+        if (n < 0) {
+          setStatus(`${label}输入无效：必须大于等于0.00。`, "warn", scope);
+          return { ok: false, empty: false, value: null };
+        }
+
+        const rounded = Math.round(n * 100) / 100;
+        const exceedsTwoDecimals = Math.abs(n - rounded) > 1e-9;
+        if (exceedsTwoDecimals) {
+          if (normalize) {
+            el.value = rounded.toFixed(2);
+          }
+          setStatus(`${label}最多保留2位小数。`, "warn", scope);
+          return { ok: true, empty: false, value: rounded };
+        }
+
+        return { ok: true, empty: false, value: n };
+      }
+
+      function getPlanOrderCount() {
+        const n = Number(dom.planOrderCountSelect.value);
+        if (!Number.isFinite(n) || n < 1) return 1;
+        return Math.min(5, Math.floor(n));
+      }
+
+      function updateAvgCalcButton() {
+        const count = getPlanOrderCount();
+        dom.avgCalcBtn.textContent = `计算${count}单计划`;
+        dom.allocateBudgetBtn.textContent = `一键分配金额到${count}单`;
+      }
+
+      function updateOrderRowsState() {
+        const activeCount = getPlanOrderCount();
+        for (let i = 1; i <= 5; i += 1) {
+          const x = $(`planXau${i}`);
+          const p = $(`planPrice${i}`);
+          const t = $(`planType${i}`);
+          const a = $(`planAmount${i}`);
+          const enabled = i <= activeCount;
+          if (x) x.disabled = !enabled;
+          if (p) p.disabled = !enabled;
+          if (t) t.disabled = !enabled;
+          if (a) a.disabled = !enabled;
+
+          if (!enabled) {
+            if (x) x.value = "";
+            if (p) p.value = "";
+            if (a) a.value = "";
+            if (t) t.value = "rmb";
+          }
+
+          const row = x?.closest("tr");
+          if (row) row.style.opacity = enabled ? "1" : "0.45";
+        }
+      }
+
+      function syncPlanPricesFromXau() {
+        const coeff = getActiveCoeff();
+        for (let i = 1; i <= 5; i += 1) {
+          const xauEl = $(`planXau${i}`);
+          const priceEl = $(`planPrice${i}`);
+          if (!xauEl || !priceEl) continue;
+
+          const raw = String(xauEl.value || "").trim();
+          if (!raw) {
+            priceEl.value = "";
+            continue;
+          }
+
+          const xau = Number(raw);
+          if (!Number.isFinite(xau) || xau <= 0 || !coeff) {
+            priceEl.value = "";
+            continue;
+          }
+          priceEl.value = (xau * coeff).toFixed(2);
+        }
+      }
+
+      function parsePlanOrders() {
+        const coeff = getActiveCoeff();
+        if (!coeff) {
+          return { orders: [], error: "当前系数不可用，请先刷新汇率或启用手动系数。" };
+        }
+
+        const activeCount = getPlanOrderCount();
+        const orders = [];
+        for (let i = 1; i <= activeCount; i += 1) {
+          const xauEl = $(`planXau${i}`);
+          const priceEl = $(`planPrice${i}`);
+          const typeEl = $(`planType${i}`);
+          const amountEl = $(`planAmount${i}`);
+          if (!xauEl || !priceEl || !typeEl || !amountEl) continue;
+
+          const xauRaw = String(xauEl.value || "").trim();
+          const priceRaw = String(priceEl.value || "").trim();
+          const amountRaw = String(amountEl.value || "").trim();
+          const hasAnyInput = xauRaw !== "" || amountRaw !== "";
+          if (!hasAnyInput) continue;
+
+          const xau = Number(xauRaw);
+          const amount = Number(amountRaw);
+          const price = Number(priceRaw);
+          if (!Number.isFinite(xau) || xau <= 0 || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(price) || price <= 0) {
+            return { orders: [], error: `第${i}单输入无效：请填写大于0的XAU点位和数量。` };
+          }
+
+          orders.push({
+            index: i,
+            xauLevel: xau,
+            price,
+            mode: typeEl.value === "gram" ? "gram" : "rmb",
+            amount
+          });
+        }
+        return { orders, error: null };
+      }
+
+      function fillPointsByStep() {
+        const raw = String(dom.planStepInput.value || "").trim();
+        const step = Number(raw);
+        if (!Number.isFinite(step) || step <= 0) {
+          setStatus("步长输入无效：请填写大于0的数字。", "warn", "point");
+          return;
+        }
+        const activeCount = getPlanOrderCount();
+        const values = Array.from({ length: activeCount }, (_, idx) => (idx * step).toString());
+        dom.planPointsInput.value = values.join(",");
+        setStatus(`已按步长 ${step} 生成点位偏移：${dom.planPointsInput.value}`, "ok", "point");
+      }
+
+      function allocateBudgetByMode() {
+        const checked = validateNonNegativeTwoDecimalField(dom.planBudgetInput, "当前补仓总预算（元）", "point", {
+          normalize: true,
+          allowEmpty: false
+        });
+        if (!checked.ok || checked.empty || !Number.isFinite(checked.value)) {
+          return;
+        }
+        const total = checked.value;
+
+        const count = getPlanOrderCount();
+        const mode = dom.planBudgetModeSelect.value;
+        let weights = Array.from({ length: count }, () => 1);
+        if (mode === "increase") {
+          weights = Array.from({ length: count }, (_, idx) => idx + 1);
+        } else if (mode === "decrease") {
+          weights = Array.from({ length: count }, (_, idx) => count - idx);
+        }
+
+        const weightSum = weights.reduce((sum, w) => sum + w, 0);
+        let allocated = 0;
+        for (let i = 1; i <= count; i += 1) {
+          const typeEl = $(`planType${i}`);
+          const amountEl = $(`planAmount${i}`);
+          if (!typeEl || !amountEl) continue;
+
+          typeEl.value = "rmb";
+          let amount = i === count
+            ? total - allocated
+            : Math.round((total * weights[i - 1] / weightSum) * 100) / 100;
+          amount = Math.max(0, Math.round(amount * 100) / 100);
+          allocated += amount;
+          amountEl.value = amount.toFixed(2);
+        }
+
+        const modeLabel = mode === "increase" ? "递增" : mode === "decrease" ? "递减" : "等额";
+        setStatus(`已按${modeLabel}方式将 ¥${fmtPrice(total)} 分配到前${count}单。`, "ok", "point");
+      }
+
+      function parsePointOffsets(text, maxCount = 5) {
+        const tokens = String(text || "").split(/[,\s，、;；]+/g).filter(Boolean);
+        if (!tokens.length) {
+          return { points: [], error: "请填写点位偏移，例如 0,5,10,15,20。", truncated: false, autoStep: false };
+        }
+
+        if (tokens.length === 1) {
+          const step = Number(tokens[0]);
+          if (!Number.isFinite(step) || step < 0) {
+            return { points: [], error: "点位偏移格式错误：单值步长仅支持大于等于0；负数请用逗号手动输入。", truncated: false, autoStep: false };
+          }
+          const points = Array.from({ length: maxCount }, (_, idx) => step * idx);
+          return {
+            points,
+            error: null,
+            truncated: false,
+            autoStep: true
+          };
+        }
+
+        const points = [];
+        let hasSeenNonNegative = false;
+        let prev = null;
+        for (const token of tokens) {
+          const n = Number(token);
+          if (!Number.isFinite(n)) {
+            return { points: [], error: "点位偏移格式错误：仅支持数字（可包含负数）。", truncated: false, autoStep: false };
+          }
+
+          if (hasSeenNonNegative && n < 0) {
+            return { points: [], error: "点位偏移顺序错误：负数必须放在正数前面，并按从小到大排序。", truncated: false, autoStep: false };
+          }
+          if (prev !== null && n < prev) {
+            return { points: [], error: "点位偏移顺序错误：请按从小到大排序，例如 -10,-5,0,5,10。", truncated: false, autoStep: false };
+          }
+
+          if (n >= 0) hasSeenNonNegative = true;
+          prev = n;
+          points.push(n);
+        }
+        return {
+          points: points.slice(0, maxCount),
+          error: null,
+          truncated: points.length > maxCount,
+          autoStep: false
+        };
+      }
+
+      function generatePlanPricesFromPoints() {
+        const checked = validateNonNegativeTwoDecimalField(dom.planBasePriceInput, "参考点位（XAUUSD）", "point", {
+          normalize: true,
+          allowEmpty: true
+        });
+        if (!checked.ok) {
+          return;
+        }
+
+        let baseXau = checked.empty ? null : checked.value;
+        if (baseXau === null) {
+          baseXau = parseInputValue(dom.xauInput) || null;
+        }
+        if (baseXau === null) {
+          const coeff = getActiveCoeff();
+          const cnyg = parseInputValue(dom.cnygInput);
+          if (coeff && cnyg) {
+            baseXau = cnyg / coeff;
+          }
+        }
+        if (baseXau === null) {
+          setStatus("请先填写参考XAUUSD，或先输入上方XAUUSD（也可由积存金价格反推）。", "warn", "point");
+          return;
+        }
+        if (!Number.isFinite(baseXau) || baseXau <= 0) {
+          setStatus("参考点位需大于0.00才能生成挂单价。", "warn", "point");
+          return;
+        }
+
+        const activeCount = getPlanOrderCount();
+        const parsedPoints = parsePointOffsets(dom.planPointsInput.value, activeCount);
+        if (parsedPoints.error) {
+          setStatus(parsedPoints.error, "warn", "point");
+          return;
+        }
+
+        const direction = dom.planDirectionSelect.value === "up" ? "up" : "down";
+
+        for (let i = 1; i <= 5; i += 1) {
+          const xauEl = $(`planXau${i}`);
+          if (!xauEl) continue;
+
+          if (i <= activeCount && i <= parsedPoints.points.length) {
+            const offset = parsedPoints.points[i - 1];
+            const targetXau = direction === "up" ? baseXau + offset : baseXau - offset;
+            if (!Number.isFinite(targetXau) || targetXau <= 0) {
+              setStatus(`第${i}档生成失败：XAU点位<=0，请调整参考价或点位。`, "warn", "point");
+              return;
+            }
+            xauEl.value = targetXau.toFixed(2);
+          } else {
+            xauEl.value = "";
+          }
+        }
+
+        syncPlanPricesFromXau();
+
+        const suffix = parsedPoints.truncated ? "，已截取前5个点位" : "";
+        const modeText = parsedPoints.autoStep ? "（单值步长已扩展为5档）" : "";
+        setStatus(`已按XAU点位生成挂单价（基准XAU ${fmtPrice(baseXau)}）${suffix}${modeText}`, "ok", "point");
+      }
+
+      function simulateOrderPlan(holdGram, startCost, orders, coeff) {
+        let totalGram = holdGram;
+        let totalCost = startCost;
+        const rows = [];
+
+        for (const order of orders) {
+          const buyGram = order.mode === "rmb" ? order.amount / order.price : order.amount;
+          const spend = order.mode === "rmb" ? order.amount : order.amount * order.price;
+
+          totalGram += buyGram;
+          totalCost += spend;
+
+          rows.push({
+            index: order.index,
+            price: order.price,
+            xauLevel: order.xauLevel,
+            mode: order.mode,
+            amount: order.amount,
+            buyGram,
+            spend,
+            totalGram,
+            totalCost,
+            newAvg: totalCost / totalGram
+          });
+        }
+
+        return {
+          rows,
+          startCost,
+          addedGram: totalGram - holdGram,
+          addedCost: totalCost - startCost,
+          finalGram: totalGram,
+          finalCost: totalCost,
+          finalAvg: totalCost / totalGram
+        };
+      }
+
+      function evaluateTargetReached(currentAvg, targetAvg, finalAvg) {
+        if (!Number.isFinite(targetAvg)) return null;
+        if (targetAvg < currentAvg) return finalAvg <= targetAvg;
+        if (targetAvg > currentAvg) return finalAvg >= targetAvg;
+        return Math.abs(finalAvg - targetAvg) < 1e-9;
+      }
+
+      function updateComparison() {
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+        const liveCoeff = calcLiveCoeff(xau, cnyg);
+        state.liveCoeff = liveCoeff;
+
+        if (liveCoeff && !state.manualCoeffEnabled && document.activeElement !== dom.manualCoeffInput) {
+          dom.manualCoeffInput.value = liveCoeff.toFixed(6);
+          state.manualCoeff = liveCoeff;
+          persistManualCoeff(liveCoeff);
+        }
+        refreshManualCoeffKpi();
+      }
+
+      function autoConvertByActiveCoeff(source) {
+        if (!state.manualCoeffEnabled) return;
+        const coeff = getActiveCoeff();
+        if (!coeff) return;
+
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+
+        if (source === "xau" && xau) {
+          const out = xau * coeff;
+          dom.cnygInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `已按启用系数自动估算积存金：¥${fmtPrice(out)} / 克`;
+          return;
+        }
+
+        if (source === "cnyg" && cnyg) {
+          const out = cnyg / coeff;
+          dom.xauInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `已按启用系数自动估算 XAUUSD：${fmtPrice(out)}`;
+        }
+      }
+
+      function calculateConversion() {
+        const wasManual = state.manualCoeffEnabled;
+        state.manualCoeffEnabled = false;
+
+        const coeff = Number.isFinite(state.coeff) && state.coeff > 0 ? state.coeff : null;
+        if (!coeff) {
+          refreshDisplay();
+          dom.convertResult.textContent = "请先点击“刷新汇率并计算”获取理论系数。";
+          return;
+        }
+
+        refreshDisplay();
+        if (wasManual) {
+          calculateAveragingTargets(true);
+          setStatus("已启用理论系数计算。", "", "convert");
+        }
+
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+
+        if (!xau && !cnyg) {
+          dom.convertResult.textContent = "请输入 XAUUSD 或 积存金价格中的任意一个。";
+          updateComparison();
+          return;
+        }
+
+        if (xau && !cnyg) {
+          const out = xau * coeff;
+          dom.cnygInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `估算积存金价格：¥${fmtPrice(out)} / 克`;
+          updateComparison();
+          return;
+        }
+
+        if (!xau && cnyg) {
+          const out = cnyg / coeff;
+          dom.xauInput.value = out.toFixed(2);
+          dom.convertResult.textContent = `估算 XAUUSD：${fmtPrice(out)}`;
+          updateComparison();
+          return;
+        }
+
+        const estByXau = xau * coeff;
+        const delta = cnyg - estByXau;
+        const deltaPct = delta / estByXau;
+        dom.convertResult.textContent = `按理论系数估算：¥${fmtPrice(estByXau)} / 克；当前输入差值：${delta >= 0 ? "+" : ""}${fmtPrice(delta)}（${fmtPercent(deltaPct)}）`;
+        updateComparison();
+      }
+
+      // 修改后的计算函数
+      function calculateAveragingTargets(silent = false) {
+        const holdGram = parseOptionalNonNegative(dom.holdGramInput);
+        const currentAvg = parseOptionalNonNegative(dom.holdAvgInput);
+        if (Number.isNaN(holdGram) || Number.isNaN(currentAvg)) {
+          if (!silent) dom.avgResult.innerHTML = "当前持仓/当前均价输入无效：必须是大于等于0的数字。";
+          return;
+        }
+
+        syncHoldingCostFromInputs();
+        const holdCostNonNegative = parseOptionalNonNegative(dom.holdCostInput);
+        if (Number.isNaN(holdCostNonNegative)) {
+          if (!silent) dom.avgResult.innerHTML = "持仓成本输入无效：必须是大于等于0的数字。";
+          return;
+        }
+
+        const targetAvg = parseOptionalPositive(dom.targetAvgInput);
+        if (Number.isNaN(targetAvg)) {
+          if (!silent) dom.avgResult.innerHTML = "目标均价输入无效：如填写，必须大于0。";
+          return;
+        }
+
+        syncPlanPricesFromXau();
+        const parsedPlan = parsePlanOrders();
+        if (parsedPlan.error) { if (!silent) dom.avgResult.innerHTML = parsedPlan.error; return; }
+        if (!parsedPlan.orders.length) { if (!silent) dom.avgResult.innerHTML = "请至少填写1单（XAU点位+数量）。"; return; }
+
+        const startCost = holdCostNonNegative;
+        const effectiveCurrentAvg = holdGram > 0 ? startCost / holdGram : currentAvg;
+        const activeCoeff = getActiveCoeff();
+        const sim = simulateOrderPlan(holdGram, startCost, parsedPlan.orders, activeCoeff);
+
+        const rows = sim.rows.map((item) => `
+          <tr>
+            <td>第${item.index}单</td>
+            <td>${item.xauLevel ? fmtPrice(item.xauLevel) : "--"}</td>
+            <td>${fmtPrice(item.price)}</td>
+            <td>${item.mode === "rmb" ? "按金额" : "按克数"}</td>
+            <td>${item.mode === "rmb" ? fmtPrice(item.amount) + "元" : fmtPrice(item.amount) + "g"}</td>
+            <td>${fmtPrice(item.buyGram)} g</td>
+            <td>${fmtPrice(item.spend)}</td>
+            <td>${fmtPrice(item.totalGram)} g</td>
+            <td>${fmtPrice(item.newAvg)}</td>
+            <td>${fmtPrice(item.totalCost)}</td>
+            <td>
+              <button
+                type="button"
+                class="btn-row-apply"
+                data-apply-plan-row="1"
+                data-row-index="${item.index}"
+                data-row-gram="${item.totalGram}"
+                data-row-avg="${item.newAvg}"
+                data-row-cost="${item.totalCost}"
+              >应用</button>
+            </td>
+          </tr>
+        `).join("");
+
+        const coeffInfo = activeCoeff ? `当前计算系数：${fmtNum(activeCoeff, 6)}（${state.manualCoeffEnabled ? "手动" : "理论"}）` : "系数未就绪。";
+        const startCostSource = "（按持仓×均价自动计算）";
+
+        let targetInfo = "目标均价：未设置";
+        if (Number.isFinite(targetAvg)) {
+          const reached = evaluateTargetReached(effectiveCurrentAvg, targetAvg, sim.finalAvg);
+          targetInfo = `目标均价：¥${fmtPrice(targetAvg)} / 克；最终偏差：${(sim.finalAvg - targetAvg >= 0 ? "+" : "") + fmtPrice(sim.finalAvg - targetAvg)} / 克；${reached ? "达到目标" : "未达到目标"}`;
+        }
+
+        dom.avgResult.innerHTML = `
+          <div class="avg-rule">
+            ${coeffInfo}<br>
+            当前持仓成本：¥${fmtPrice(sim.startCost)} ${startCostSource}<br>
+            本次补仓投入：¥${fmtPrice(sim.addedCost)}（约 ${fmtPrice(sim.addedGram)} g）。<br>
+            <strong>执行后总持仓成本：¥${fmtPrice(sim.finalCost)}</strong><br>
+            执行后总持仓约 ${fmtPrice(sim.finalGram)} g，最终均价：¥${fmtPrice(sim.finalAvg)} / 克（当前基准均价：¥${fmtPrice(effectiveCurrentAvg)} / 克）。<br>
+            ${targetInfo}
+          </div>
+          <div class="history">
+            <table>
+              <thead>
+                <tr><th>委托</th><th>XAU点位</th><th>挂单价</th><th>方式</th><th>数量</th><th>预计克重</th><th>预计花费</th><th>总克重</th><th>新均价</th><th>持仓成本</th><th>应用</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function readHoldingProfile() {
+        try {
+          const raw = localStorage.getItem(HOLDING_PROFILE_KEY);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return null;
+          return data;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeHoldingProfile(profile) {
+        localStorage.setItem(HOLDING_PROFILE_KEY, JSON.stringify(profile));
+      }
+
+      function hasHoldingCoreData() {
+        const gramRaw = String(dom.holdGramInput.value || "").trim();
+        const avgRaw = String(dom.holdAvgInput.value || "").trim();
+        return gramRaw !== "" && avgRaw !== "";
+      }
+
+      function updateHoldingActionButtons() {
+        const enabled = hasHoldingCoreData();
+        dom.saveHoldingBtn.disabled = !enabled;
+        dom.clearHoldingBtn.disabled = !enabled;
+      }
+
+      function writeHoldingProfileWithConfirm(holdGramStr, holdAvgStr, holdCostStr, confirmText) {
+        const holdGram = Number(holdGramStr);
+        const holdAvg = Number(holdAvgStr);
+        const holdCost = Number(holdCostStr);
+        if (!Number.isFinite(holdGram) || holdGram < 0 || !Number.isFinite(holdAvg) || holdAvg < 0 || !Number.isFinite(holdCost) || holdCost < 0) {
+          return false;
+        }
+
+        const existing = readHoldingProfile();
+        if (existing) {
+          const confirmed = window.confirm(confirmText || "已有仓位缓存，是否覆盖为当前填写数据？");
+          if (!confirmed) return false;
+        }
+
+        writeHoldingProfile({
+          holdGram: String(holdGramStr).trim(),
+          holdAvg: String(holdAvgStr).trim(),
+          holdCost: String(holdCostStr).trim(),
+          savedAt: nowLabel()
+        });
+        return true;
+      }
+
+      function getHoldingValidation() {
+        const gramRaw = String(dom.holdGramInput.value || "").trim();
+        const avgRaw = String(dom.holdAvgInput.value || "").trim();
+
+        if (!gramRaw && !avgRaw) {
+          return { ok: false, type: "", message: "请填写当前持仓和持仓均价。" };
+        }
+        if (!gramRaw || !avgRaw) {
+          return { ok: false, type: "warn", message: "当前持仓和持仓均价需同时填写。" };
+        }
+
+        const holdGram = parseOptionalNonNegative(dom.holdGramInput);
+        if (Number.isNaN(holdGram)) {
+          return { ok: false, type: "warn", message: "当前持仓格式无效：必须是大于等于0的数字。" };
+        }
+
+        const holdAvg = parseOptionalNonNegative(dom.holdAvgInput);
+        if (Number.isNaN(holdAvg)) {
+          return { ok: false, type: "warn", message: "持仓均价格式无效：必须是大于等于0的数字。" };
+        }
+
+        const holdCost = parseOptionalNonNegative(dom.holdCostInput);
+        if (Number.isNaN(holdCost)) {
+          return { ok: false, type: "warn", message: "持仓成本格式无效：必须是大于等于0的数字。" };
+        }
+
+        return { ok: true, holdGram, holdAvg, holdCost, type: "ok", message: "当前持仓输入合规。" };
+      }
+
+      function saveHoldingProfile() {
+        syncHoldingCostFromInputs();
+        const validation = getHoldingValidation();
+        if (!validation.ok) {
+          setHoldingValidationStatus(validation.message, validation.type);
+          updateHoldingActionButtons();
+          return;
+        }
+        const saved = writeHoldingProfileWithConfirm(
+          String(dom.holdGramInput.value || "").trim(),
+          String(dom.holdAvgInput.value || "").trim(),
+          String(dom.holdCostInput.value || "").trim(),
+          "已有仓位缓存，是否覆盖为当前填写数据？"
+        );
+        if (!saved) return;
+        updateHoldingSummary();
+      }
+
+      function clearHoldingProfile() {
+        if (!hasHoldingCoreData()) {
+          updateHoldingActionButtons();
+          return;
+        }
+
+        const confirmed = window.confirm("确认清除当前仓位吗？将清空当前输入。");
+        if (!confirmed) {
+          return;
+        }
+
+        dom.holdGramInput.value = "";
+        dom.holdAvgInput.value = "";
+        dom.holdCostInput.value = "";
+        updateHoldingSummary();
+      }
+
+      function applyPlanRowToHoldingFromButton(btn) {
+        const rowIndex = Number(btn.dataset.rowIndex);
+        const rowGram = Number(btn.dataset.rowGram);
+        const rowAvg = Number(btn.dataset.rowAvg);
+        const rowCost = Number(btn.dataset.rowCost);
+
+        if (!Number.isFinite(rowGram) || !Number.isFinite(rowAvg) || !Number.isFinite(rowCost) || rowGram <= 0 || rowAvg <= 0 || rowCost < 0) {
+          setStatus("应用失败：该行结果数据无效。", "warn", "plan");
+          return;
+        }
+
+        const nextGram = formatNumberForInput(rowGram, 4, true);
+        const nextAvg = formatNumberForInput(rowAvg, 2, false);
+        const nextCost = formatNumberForInput(rowCost, 2, false);
+        const confirmText = `将第${rowIndex}单执行后的总克重/新均价/持仓成本应用到“个人当前仓位”并覆盖缓存，是否继续？`;
+        const saved = writeHoldingProfileWithConfirm(nextGram, nextAvg, nextCost, confirmText);
+        if (!saved) return;
+
+        dom.holdGramInput.value = nextGram;
+        dom.holdAvgInput.value = nextAvg;
+        dom.holdCostInput.value = nextCost;
+        updateHoldingSummary();
+        setStatus(`已应用第${rowIndex}单结果到个人当前仓位。`, "ok", "plan");
+      }
+
+      function loadHoldingProfileToForm() {
+        const profile = readHoldingProfile();
+        if (!profile) return false;
+
+        dom.holdGramInput.value = String(profile.holdGram || "");
+        dom.holdAvgInput.value = String(profile.holdAvg || "");
+        const hasGramOrAvg = String(profile.holdGram || "").trim() || String(profile.holdAvg || "").trim();
+        dom.holdCostInput.value = hasGramOrAvg ? "" : String(profile.holdCost || "");
+        syncHoldingCostFromInputs();
+        return true;
+      }
+
+      function syncHoldingCostFromInputs() {
+        const gramRaw = String(dom.holdGramInput.value || "").trim();
+        const avgRaw = String(dom.holdAvgInput.value || "").trim();
+        if (!gramRaw || !avgRaw) {
+          dom.holdCostInput.value = "";
+          return;
+        }
+
+        const holdGram = parseOptionalNonNegative(dom.holdGramInput);
+        const holdAvg = parseOptionalNonNegative(dom.holdAvgInput);
+        if (Number.isNaN(holdGram) || Number.isNaN(holdAvg)) {
+          dom.holdCostInput.value = "";
+          return;
+        }
+        const cost = holdGram * holdAvg;
+        dom.holdCostInput.value = Number.isFinite(cost) ? cost.toFixed(2) : "";
+      }
+
+      function updateHoldingSummary() {
+        if (!dom.holdingSummaryText) return;
+
+        updateHoldingActionButtons();
+        syncHoldingCostFromInputs();
+        const validation = getHoldingValidation();
+        setHoldingValidationStatus(validation.message, validation.type);
+
+        if (!validation.ok && !hasHoldingCoreData()) {
+          dom.holdingSummaryText.textContent = "填写克数和均价后，将自动计算持仓成本。";
+          return;
+        }
+
+        if (!validation.ok) {
+          dom.holdingSummaryText.textContent = "仓位数据格式有误，请检查输入（克数/均价）。";
+          return;
+        }
+
+        const holdGram = validation.holdGram;
+        const holdCostNonNegative = validation.holdCost;
+        const effectiveCost = holdCostNonNegative;
+        const effectiveAvg = holdGram > 0 ? (effectiveCost / holdGram) : null;
+        const avgText = Number.isFinite(effectiveAvg) ? `¥${fmtPrice(effectiveAvg)} / 克` : "--";
+        dom.holdingSummaryText.textContent =
+          `填入目标价位,挂单数,将自动生成计划,但计划会很离谱~`;
+      }
+
+      function readHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          const arr = JSON.parse(raw || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeHistory(list) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      }
+
+      function collectSnapshotPayload() {
+        const orders = [];
+        for (let i = 1; i <= 5; i += 1) {
+          orders.push({
+            xau: String($(`planXau${i}`)?.value || "").trim(),
+            type: String($(`planType${i}`)?.value || "rmb"),
+            amount: String($(`planAmount${i}`)?.value || "").trim()
+          });
+        }
+
+        return {
+          xauInput: String(dom.xauInput.value || "").trim(),
+          cnygInput: String(dom.cnygInput.value || "").trim(),
+          manualCoeffInput: String(dom.manualCoeffInput.value || "").trim(),
+          manualCoeffEnabled: !!state.manualCoeffEnabled,
+          holdGram: String(dom.holdGramInput.value || "").trim(),
+          holdAvg: String(dom.holdAvgInput.value || "").trim(),
+          holdCost: String(dom.holdCostInput.value || "").trim(),
+          targetAvg: String(dom.targetAvgInput.value || "").trim(),
+          planBasePrice: String(dom.planBasePriceInput.value || "").trim(),
+          planOrderCount: String(dom.planOrderCountSelect.value || "5"),
+          planStep: String(dom.planStepInput.value || "").trim(),
+          planPoints: String(dom.planPointsInput.value || "").trim(),
+          planDirection: String(dom.planDirectionSelect.value || "down"),
+          planBudget: String(dom.planBudgetInput.value || "").trim(),
+          planBudgetMode: String(dom.planBudgetModeSelect.value || "equal"),
+          orders
+        };
+      }
+
+      function hasSnapshotContent(payload) {
+        if (!payload || typeof payload !== "object") return false;
+        const fields = [
+          payload.xauInput, payload.cnygInput, payload.manualCoeffInput, payload.holdGram, payload.holdAvg,
+          payload.holdCost, payload.targetAvg, payload.planBasePrice, payload.planStep, payload.planPoints,
+          payload.planBudget
+        ];
+        if (fields.some((v) => String(v || "").trim() !== "")) return true;
+        if (Array.isArray(payload.orders) && payload.orders.some((o) => String(o?.xau || "").trim() !== "" || String(o?.amount || "").trim() !== "")) return true;
+        return !!state.usdcny || !!state.coeff || !!state.manualCoeff;
+      }
+
+      function applySnapshotPayload(payload) {
+        if (!payload || typeof payload !== "object") return false;
+
+        dom.xauInput.value = String(payload.xauInput || "");
+        dom.cnygInput.value = String(payload.cnygInput || "");
+        dom.manualCoeffInput.value = String(payload.manualCoeffInput || "");
+        dom.holdGramInput.value = String(payload.holdGram || "");
+        dom.holdAvgInput.value = String(payload.holdAvg || "");
+        dom.holdCostInput.value = String(payload.holdCost || "");
+        dom.targetAvgInput.value = String(payload.targetAvg || "");
+        dom.planBasePriceInput.value = String(payload.planBasePrice || "");
+        dom.planOrderCountSelect.value = ["1", "2", "3", "4", "5"].includes(String(payload.planOrderCount)) ? String(payload.planOrderCount) : "5";
+        dom.planStepInput.value = String(payload.planStep || "");
+        dom.planPointsInput.value = String(payload.planPoints || "");
+        dom.planDirectionSelect.value = payload.planDirection === "up" ? "up" : "down";
+        dom.planBudgetInput.value = String(payload.planBudget || "");
+        dom.planBudgetModeSelect.value = ["equal", "increase", "decrease"].includes(String(payload.planBudgetMode))
+          ? String(payload.planBudgetMode)
+          : "equal";
+
+        for (let i = 1; i <= 5; i += 1) {
+          const order = Array.isArray(payload.orders) ? payload.orders[i - 1] : null;
+          const x = $(`planXau${i}`);
+          const t = $(`planType${i}`);
+          const a = $(`planAmount${i}`);
+          if (x) x.value = String(order?.xau || "");
+          if (t) t.value = order?.type === "gram" ? "gram" : "rmb";
+          if (a) a.value = String(order?.amount || "");
+        }
+
+        const manual = parseInputValue(dom.manualCoeffInput);
+        if (manual) {
+          state.manualCoeff = manual;
+          persistManualCoeff(manual);
+        }
+        state.manualCoeffEnabled = !!payload.manualCoeffEnabled && !!manual;
+
+        updateAvgCalcButton();
+        updateOrderRowsState();
+        refreshDisplay();
+        updateComparison();
+        updateHoldingSummary();
+        syncPlanPricesFromXau();
+
+        const hasCoeff = !!getActiveCoeff();
+        const parsedPlan = hasCoeff ? parsePlanOrders() : { orders: [] };
+        if (hasCoeff && !parsedPlan.error && parsedPlan.orders.length) {
+          calculateAveragingTargets(false);
+        } else {
+          dom.avgResult.innerHTML = "填写至少1单后点击“计算X单计划”。";
+        }
+        return true;
+      }
+
+      function loadSnapshotById(snapshotId) {
+        const list = readHistory();
+        const item = list.find((it) => String(it?.id || "") === String(snapshotId));
+        if (!item) {
+          setStatus("未找到该条快照。", "warn", "history");
+          return;
+        }
+        if (!item.payload) {
+          setStatus("该条是旧版快照，无法载入页面参数。", "warn", "history");
+          return;
+        }
+
+        const confirmed = window.confirm("载入快照会覆盖当前页面输入，是否继续？");
+        if (!confirmed) return;
+
+        const ok = applySnapshotPayload(item.payload);
+        if (!ok) {
+          setStatus("载入失败：快照数据格式无效。", "warn", "history");
+          return;
+        }
+        setStatus(`已载入快照：${item.time || "--"}`, "ok", "history");
+      }
+
+      function deleteSnapshotById(snapshotId) {
+        const list = readHistory();
+        const idx = list.findIndex((it) => String(it?.id || "") === String(snapshotId));
+        if (idx < 0) {
+          setStatus("未找到该条快照。", "warn", "history");
+          return;
+        }
+
+        const target = list[idx];
+        const confirmed = window.confirm(`确认删除这条快照吗？时间：${target?.time || "--"}`);
+        if (!confirmed) return;
+
+        list.splice(idx, 1);
+        writeHistory(list);
+        renderHistory();
+        setStatus("已删除该条快照。", "", "history");
+      }
+
+      function renderHistory() {
+        const list = readHistory();
+        if (!list.length) {
+          dom.historyBody.innerHTML = `<tr><td colspan="8" class="muted">暂无数据</td></tr>`;
+          return;
+        }
+        dom.historyBody.innerHTML = list.map((item) => `
+          <tr>
+            <td>${item.time || "--"}</td>
+            <td>${item.usdcny || "--"}</td>
+            <td>${item.coeff || "--"}</td>
+            <td>${item.xau || "--"}</td>
+            <td>${item.cnyg || "--"}</td>
+            <td>${item.liveCoeff || "--"}</td>
+            <td>${item.diff || "--"}</td>
+            <td>${item.payload && item.id
+              ? `<div class="history-actions">
+                  <button type="button" class="btn-row-apply" data-history-load-id="${String(item.id)}">载入</button>
+                  <button type="button" class="btn-row-apply" data-history-delete-id="${String(item.id)}">删除</button>
+                </div>`
+              : `<span class="muted">旧版</span>`}</td>
+          </tr>
+        `).join("");
+      }
+
+      function saveSnapshot() {
+        const payload = collectSnapshotPayload();
+        if (!hasSnapshotContent(payload)) {
+          setStatus("没有可保存内容，请先填写参数或计算计划。", "warn", "history");
+          return;
+        }
+
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+        const liveCoeff = calcLiveCoeff(xau, cnyg);
+        const diff = state.coeff && liveCoeff ? (liveCoeff - state.coeff) / state.coeff : null;
+        const snapshotId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+        const item = {
+          id: snapshotId,
+          time: nowLabel(),
+          usdcny: Number.isFinite(state.usdcny) ? fmtNum(state.usdcny, 4) : "--",
+          coeff: Number.isFinite(state.coeff) ? fmtNum(state.coeff, 6) : "--",
+          xau: xau ? fmtPrice(xau) : "--",
+          cnyg: cnyg ? fmtPrice(cnyg) : "--",
+          liveCoeff: liveCoeff ? fmtNum(liveCoeff, 6) : "--",
+          diff: Number.isFinite(diff) ? fmtPercent(diff) : "--",
+          payload
+        };
+
+        const list = [item, ...readHistory()].slice(0, 10);
+        writeHistory(list);
+        renderHistory();
+        setStatus("已保存快照到本地历史。", "ok", "history");
+      }
+
+      async function refreshRate() {
+        dom.refreshBtn.disabled = true;
+        setStatus("正在获取 USD/CNY...", "", "coeff");
+        try {
+          const { rate, source, stamp } = await fetchUSDCNY();
+          state.usdcny = rate;
+          state.source = source;
+          state.updatedAt = typeof stamp === "string" ? stamp : nowLabel();
+          state.coeff = rate / GRAMS_PER_TROY_OUNCE;
+          refreshDisplay();
+          updateComparison();
+          calculateAveragingTargets(true);
+          setStatus("汇率已更新，系数计算完成。", "ok", "coeff");
+        } catch (err) {
+          setStatus(`获取失败：${err.message || "未知错误"}`, "warn", "coeff");
+        } finally {
+          dom.refreshBtn.disabled = false;
+        }
+      }
+
+      function enableManualCoeff() {
+        const manual = parseInputValue(dom.manualCoeffInput);
+        if (!manual) {
+          setStatus("请先输入大于0的手动系数。", "warn", "convert");
+          return;
+        }
+        state.manualCoeff = manual;
+        persistManualCoeff(manual);
+        state.manualCoeffEnabled = true;
+        refreshDisplay();
+        updateComparison();
+        calculateAveragingTargets(true);
+        setStatus(`已启用手动系数：${manual.toFixed(6)}`, "ok", "convert");
+      }
+
+      function clearInputs() {
+        dom.xauInput.value = "";
+        dom.cnygInput.value = "";
+        dom.convertResult.textContent = state.manualCoeffEnabled
+          ? "已清空价格输入。当前为手动系数模式，输入 XAUUSD 或积存金会自动反算。"
+          : "已清空价格输入。输入任意一个价格，点击“启用理论系数计算”。";
+      }
+
+      function clearManualCoeff() {
+        const confirmed = window.confirm("确认清空手动系数吗？这会删除本地保存的系数。");
+        if (!confirmed) {
+          setStatus("已取消清空系数。", "", "convert");
+          return;
+        }
+
+        state.manualCoeff = null;
+        state.manualCoeffEnabled = false;
+        dom.manualCoeffInput.value = "";
+        clearStoredManualCoeff();
+        refreshDisplay();
+        calculateAveragingTargets(true);
+        setStatus("已清空手动系数并删除本地保存。", "", "convert");
+      }
+
+      function clearAveragingInputs() {
+        dom.targetAvgInput.value = "";
+        dom.planBasePriceInput.value = "";
+        dom.planPointsInput.value = "0,5,10,15,20";
+        dom.planOrderCountSelect.value = "5";
+        dom.planStepInput.value = "";
+        dom.planBudgetInput.value = "";
+        dom.planBudgetModeSelect.value = "equal";
+        dom.planDirectionSelect.value = "down";
+        for (let i = 1; i <= 5; i += 1) {
+          const x = $(`planXau${i}`);
+          const p = $(`planPrice${i}`);
+          const t = $(`planType${i}`);
+          const a = $(`planAmount${i}`);
+          if (x) x.value = "";
+          if (p) p.value = "";
+          if (t) t.value = "rmb";
+          if (a) a.value = "";
+        }
+        updateAvgCalcButton();
+        updateOrderRowsState();
+        dom.avgResult.innerHTML = "填写至少1单后点击“计算X单计划”。";
+      }
+
+      function clearHistory() {
+        writeHistory([]);
+        renderHistory();
+        setStatus("历史已清空。", "", "history");
+      }
+
+      dom.refreshBtn.addEventListener("click", refreshRate);
+      dom.calcBtn.addEventListener("click", calculateConversion);
+      dom.clearBtn.addEventListener("click", clearInputs);
+      dom.clearCoeffBtn.addEventListener("click", clearManualCoeff);
+      dom.useManualCoeffBtn.addEventListener("click", enableManualCoeff);
+      dom.genPriceBtn.addEventListener("click", generatePlanPricesFromPoints);
+      dom.fillPointsBtn.addEventListener("click", fillPointsByStep);
+      dom.allocateBudgetBtn.addEventListener("click", allocateBudgetByMode);
+      dom.avgCalcBtn.addEventListener("click", calculateAveragingTargets);
+      dom.avgClearBtn.addEventListener("click", clearAveragingInputs);
+      dom.saveHoldingBtn.addEventListener("click", saveHoldingProfile);
+      dom.clearHoldingBtn.addEventListener("click", clearHoldingProfile);
+      dom.avgResult.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest("button[data-apply-plan-row='1']");
+        if (!btn) return;
+        applyPlanRowToHoldingFromButton(btn);
+      });
+      dom.historyBody.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const loadBtn = target.closest("button[data-history-load-id]");
+        if (loadBtn) {
+          const id = String(loadBtn.getAttribute("data-history-load-id") || "");
+          if (!id) return;
+          loadSnapshotById(id);
+          return;
+        }
+
+        const deleteBtn = target.closest("button[data-history-delete-id]");
+        if (!deleteBtn) return;
+        const id = String(deleteBtn.getAttribute("data-history-delete-id") || "");
+        if (!id) return;
+        deleteSnapshotById(id);
+      });
+      dom.saveBtn.addEventListener("click", saveSnapshot);
+      dom.clearHistoryBtn.addEventListener("click", clearHistory);
+
+      dom.xauInput.addEventListener("input", () => {
+        autoConvertByActiveCoeff("xau");
+        updateComparison();
+      });
+      dom.cnygInput.addEventListener("input", () => {
+        autoConvertByActiveCoeff("cnyg");
+        updateComparison();
+      });
+      dom.manualCoeffInput.addEventListener("input", () => {
+        const manual = parseInputValue(dom.manualCoeffInput);
+        if (!manual) return;
+        state.manualCoeff = manual;
+        persistManualCoeff(manual);
+        if (state.manualCoeffEnabled) {
+          refreshDisplay();
+          calculateAveragingTargets(true);
+        }
+      });
+      dom.holdGramInput.addEventListener("input", updateHoldingSummary);
+      dom.holdAvgInput.addEventListener("input", updateHoldingSummary);
+      dom.holdCostInput.addEventListener("input", updateHoldingSummary);
+      dom.planBasePriceInput.addEventListener("blur", () => {
+        validateNonNegativeTwoDecimalField(dom.planBasePriceInput, "参考点位（XAUUSD）", "point", {
+          normalize: true,
+          allowEmpty: true
+        });
+      });
+      dom.planBudgetInput.addEventListener("blur", () => {
+        validateNonNegativeTwoDecimalField(dom.planBudgetInput, "当前补仓总预算（元）", "point", {
+          normalize: true,
+          allowEmpty: true
+        });
+      });
+      dom.planOrderCountSelect.addEventListener("change", () => {
+        updateAvgCalcButton();
+        updateOrderRowsState();
+      });
+      for (let i = 1; i <= 5; i += 1) {
+        const x = $(`planXau${i}`);
+        if (x) {
+          x.addEventListener("input", () => {
+            syncPlanPricesFromXau();
+          });
+        }
+      }
+
+      renderHistory();
+      updateAvgCalcButton();
+      updateOrderRowsState();
+      setupAdBridge();
+      loadHoldingProfileToForm();
+      updateHoldingSummary();
+      const storedManual = readStoredManualCoeff();
+      if (storedManual) {
+        state.manualCoeff = storedManual.value;
+        state.manualCoeffExpiresAt = storedManual.expiresAt;
+        state.manualCoeffEnabled = true;
+        dom.manualCoeffInput.value = storedManual.value.toFixed(6);
+        setStatus("已加载缓存手动系数（有效至次日 02:30）。", "ok", "convert");
+      }
+      refreshDisplay();
+      refreshRate();
+    })();
+  </script>
+</body>
+</html>
