@@ -35,6 +35,7 @@
       min-height: 100%;
       color: var(--ink);
       font-family: "Noto Sans SC", "Manrope", sans-serif;
+      -webkit-text-size-adjust: 100%;
       background:
         radial-gradient(circle at 10% 10%, #fff4d7 0%, transparent 42%),
         radial-gradient(circle at 90% 80%, #f7ddb3 0%, transparent 38%),
@@ -190,68 +191,6 @@
     .span-6 { grid-column: span 6; }
     .span-7 { grid-column: span 7; }
     .span-12 { grid-column: span 12; }
-
-    .ad-card {
-      background: linear-gradient(135deg, #fff8ea, #fff1d7);
-    }
-
-    .ad-status-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .status-chip {
-      border: 1px solid #dbbf8e;
-      background: #fff8ea;
-      color: #6e5835;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    .status-chip.ok {
-      color: #1f693d;
-      border-color: #7eb390;
-      background: #ecfff1;
-    }
-
-    .status-chip.warn {
-      color: #8a4c1b;
-      border-color: #e0a66f;
-      background: #fff6ed;
-    }
-
-    .ad-slot {
-      min-height: 82px;
-      border: 1px dashed #cda96c;
-      border-radius: 14px;
-      padding: 12px;
-      background: rgba(255, 248, 230, 0.9);
-      color: #6f5833;
-      font-size: 13px;
-      line-height: 1.55;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .ad-slot.ok {
-      border-style: solid;
-      border-color: #7eb390;
-      background: #ecfff1;
-      color: #1f693d;
-    }
-
-    .ad-slot.warn {
-      border-style: solid;
-      border-color: #e0a66f;
-      background: #fff7ee;
-      color: #8a4c1b;
-    }
 
     .stat {
       margin: 2px 0 12px;
@@ -640,6 +579,7 @@
       border-radius: 12px;
       background: #fffdf8;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      -webkit-overflow-scrolling: touch;
     }
 
     .avg-result {
@@ -664,6 +604,7 @@
       overflow: auto;
       background: #fffdf8;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      -webkit-overflow-scrolling: touch;
     }
 
     .plan-input table {
@@ -747,7 +688,23 @@
       border-bottom: none;
     }
 
+    .table-note {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #7b6c52;
+    }
+
+    .mobile-dock {
+      display: none;
+    }
+
     @media (max-width: 900px) {
+      .wrap {
+        width: min(1080px, 96vw);
+        margin: 14px auto 20px;
+        padding-bottom: 92px;
+      }
       .span-5,
       .span-6,
       .span-7 {
@@ -802,8 +759,106 @@
       .card {
         padding: 16px;
       }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .actions button {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .field label {
+        font-size: 12px;
+      }
+      .field input,
+      .field select {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+      .mini-input,
+      .mini-select {
+        min-height: 40px;
+        font-size: 13px;
+      }
+      .mobile-dock {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(255, 249, 236, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid #dcc295;
+        z-index: 30;
+      }
+      .mobile-dock button {
+        border-radius: 12px;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 6px;
+        font-size: 12px;
+        font-weight: 700;
+      }
       .stat {
         font-size: clamp(30px, 12vw, 42px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        width: 100vw;
+        margin: 0;
+        padding: 10px 10px 102px;
+      }
+      .hero {
+        padding: 14px;
+        gap: 10px;
+      }
+      .brand-head h1 {
+        font-size: 24px;
+        line-height: 1.15;
+      }
+      .hero-badge {
+        font-size: 11px;
+        padding: 6px 10px;
+      }
+      .hero .sub {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .pill {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      .grid {
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .card h2 {
+        font-size: 16px;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+      }
+      .status,
+      .result,
+      .avg-result {
+        font-size: 13px;
+      }
+      .actions {
+        grid-template-columns: 1fr;
+      }
+      .table-note {
+        display: block;
       }
     }
   </style>
@@ -828,17 +883,6 @@
     </section>
 
     <section class="grid">
-      <article class="card span-12 ad-card" style="animation-delay:.04s">
-        <h2>首页广告位</h2>
-        <div class="ad-status-row">
-          <div class="status-chip" id="adBridgeState">原生广告桥：待检测</div>
-          <div class="status-chip" id="adPlatformState">广告系统：已预留（暂未启用）</div>
-        </div>
-        <div class="ad-slot" id="adPlaceholder">
-          首页广告位已预留，当前版本不接入广告 SDK。后续可直接升级为穿山甲/优量汇等国内广告平台。
-        </div>
-      </article>
-
       <article class="card span-6" style="animation-delay:.06s">
         <h2>实际系数</h2>
         <div class="stat" id="coeffDisplay">0.000000</div>
@@ -1076,6 +1120,7 @@
             </tbody>
           </table>
         </div>
+        <div class="table-note">提示：表格可左右滑动查看完整列。</div>
         <div class="actions">
           <button id="avgCalcBtn" class="btn-main">计算5单计划</button>
           <button id="avgClearBtn" class="btn-ghost">清空计划单</button>
@@ -1113,6 +1158,12 @@
       </article>
     </section>
   </main>
+  <div class="mobile-dock" aria-label="快捷操作">
+    <button id="dockRefreshBtn" class="btn-main" type="button">刷新汇率</button>
+    <button id="dockCalcBtn" class="btn-ghost" type="button">理论换算</button>
+    <button id="dockPlanBtn" class="btn-ghost" type="button">计算计划</button>
+    <button id="dockSaveBtn" class="btn-ghost" type="button">存快照</button>
+  </div>
 
   <script>
     (() => {
@@ -1157,9 +1208,6 @@
         kpiTheory: $("kpiTheory"),
         kpiLive: $("kpiLive"),
         kpiDiff: $("kpiDiff"),
-        adBridgeState: $("adBridgeState"),
-        adPlatformState: $("adPlatformState"),
-        adPlaceholder: $("adPlaceholder"),
         historyBody: $("historyBody"),
         refreshBtn: $("refreshBtn"),
         calcBtn: $("calcBtn"),
@@ -1174,7 +1222,11 @@
         saveHoldingBtn: $("saveHoldingBtn"),
         clearHoldingBtn: $("clearHoldingBtn"),
         saveBtn: $("saveBtn"),
-        clearHistoryBtn: $("clearHistoryBtn")
+        clearHistoryBtn: $("clearHistoryBtn"),
+        dockRefreshBtn: $("dockRefreshBtn"),
+        dockCalcBtn: $("dockCalcBtn"),
+        dockPlanBtn: $("dockPlanBtn"),
+        dockSaveBtn: $("dockSaveBtn")
       };
 
       const state = {
@@ -1188,65 +1240,6 @@
         updatedAt: ""
       };
 
-      function setAdChip(el, message, type = "") {
-        if (!el) return;
-        el.textContent = message;
-        el.classList.remove("ok", "warn");
-        if (type) el.classList.add(type);
-      }
-
-      function setAdPlaceholder(message, type = "") {
-        if (!dom.adPlaceholder) return;
-        dom.adPlaceholder.textContent = message;
-        dom.adPlaceholder.classList.remove("ok", "warn");
-        if (type) dom.adPlaceholder.classList.add(type);
-      }
-
-      function setupAdBridge() {
-        const hasAndroidBridge = typeof window.JinShiFuNativeAds !== "undefined";
-        const adEnabled = hasAndroidBridge
-          && typeof window.JinShiFuNativeAds.isAdEnabled === "function"
-          && !!window.JinShiFuNativeAds.isAdEnabled();
-        if (hasAndroidBridge) {
-          setAdChip(dom.adBridgeState, "原生广告桥：已连接", "ok");
-          if (adEnabled) {
-            setAdPlaceholder("正在请求首页 Banner 广告...", "");
-          } else {
-            setAdChip(dom.adPlatformState, "广告系统：预留完成（未启用）", "ok");
-            setAdPlaceholder("当前版本广告已预留但未启用，App 可正常上架与使用。", "ok");
-          }
-          if (adEnabled && typeof window.JinShiFuNativeAds.reloadBanner === "function") {
-            try {
-              window.JinShiFuNativeAds.reloadBanner();
-            } catch {
-              // ignore bridge call errors
-            }
-          }
-        } else {
-          setAdChip(dom.adBridgeState, "原生广告桥：未检测到（浏览器调试模式）", "warn");
-          setAdChip(dom.adPlatformState, "广告系统：预留完成（未启用）", "");
-          setAdPlaceholder("当前为网页预览模式；广告功能已预留，未启用 SDK。", "");
-        }
-
-        window.JinShifuAds = {
-          onBannerLoading() {
-            setAdPlaceholder("广告加载中，请稍候...", "");
-          },
-          onBannerLoaded() {
-            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（已填充）", "ok");
-            setAdPlaceholder("广告位已加载完成。", "ok");
-          },
-          onBannerFailed(code, message) {
-            const detail = `${code || "unknown"} ${message || ""}`.trim();
-            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（加载失败）", "warn");
-            setAdPlaceholder(`广告加载失败：${detail}。可检查广告位状态或流量时段。`, "warn");
-          },
-          onBannerClicked() {
-            setAdChip(dom.adPlatformState, "广告平台：穿山甲 Banner（已点击）", "ok");
-          }
-        };
-      }
-
       function setStatus(message, type = "", scope = "coeff") {
         const map = {
           coeff: dom.coeffStatusText,
@@ -1259,6 +1252,16 @@
         if (!el) return;
         el.textContent = message;
         el.className = `status ${type}`.trim();
+      }
+
+      function bindDockAction(dockBtn, actionBtn, afterClick) {
+        if (!dockBtn || !actionBtn) return;
+        dockBtn.addEventListener("click", () => {
+          actionBtn.click();
+          if (typeof afterClick === "function") {
+            afterClick();
+          }
+        });
       }
 
       function setHoldingValidationStatus(message, type = "") {
@@ -2569,6 +2572,12 @@
       });
       dom.saveBtn.addEventListener("click", saveSnapshot);
       dom.clearHistoryBtn.addEventListener("click", clearHistory);
+      bindDockAction(dom.dockRefreshBtn, dom.refreshBtn, () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      bindDockAction(dom.dockCalcBtn, dom.calcBtn);
+      bindDockAction(dom.dockPlanBtn, dom.avgCalcBtn);
+      bindDockAction(dom.dockSaveBtn, dom.saveBtn);
 
       dom.xauInput.addEventListener("input", () => {
         autoConvertByActiveCoeff("xau");
@@ -2619,7 +2628,6 @@
       renderHistory();
       updateAvgCalcButton();
       updateOrderRowsState();
-      setupAdBridge();
       loadHoldingProfileToForm();
       updateHoldingSummary();
       const storedManual = readStoredManualCoeff();
