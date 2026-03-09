@@ -208,14 +208,33 @@
     }
 
     .actions {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
       gap: 9px;
       margin-top: 4px;
     }
 
+    .control-box {
+      margin-top: 6px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid #dfc79a;
+      background: linear-gradient(180deg, #fffdf8, #fff6e4);
+    }
+
+    .convert-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .convert-fields .field {
+      margin-bottom: 0;
+    }
+
     button {
       border: 0;
+      width: 100%;
       border-radius: 999px;
       padding: 11px 16px;
       font: inherit;
@@ -234,15 +253,21 @@
     }
 
     .btn-main {
-      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      background: linear-gradient(135deg, #a57622, #cfa446);
+      border: 1px solid #986b1f;
       color: #fffdf6;
       box-shadow: 0 10px 20px rgba(130, 90, 20, 0.2);
     }
 
     .btn-ghost {
-      background: #fff7e4;
-      border: 1px solid #d6be8f;
-      color: #644f2f;
+      background: linear-gradient(180deg, #fffaf0, #fff1d6);
+      border: 1px solid #d2b37e;
+      color: #5e4928;
+      box-shadow: 0 6px 14px rgba(130, 90, 20, 0.08);
+    }
+
+    .is-hidden {
+      display: none !important;
     }
 
     .result {
@@ -386,7 +411,8 @@
         grid-column: span 12;
       }
       .row,
-      .compare-grid {
+      .compare-grid,
+      .convert-fields {
         grid-template-columns: 1fr;
       }
       .hero {
@@ -397,6 +423,18 @@
       }
       .stat {
         font-size: clamp(30px, 12vw, 42px);
+      }
+      .actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .actions {
+        grid-template-columns: 1fr;
+      }
+      .control-box {
+        padding: 11px;
       }
     }
   </style>
@@ -431,28 +469,30 @@
 
       <article class="card span-7" style="animation-delay:.1s">
         <h2>快速换算</h2>
-        <div class="row">
-          <div class="field">
-            <label for="xauInput">XAUUSD（美元/盎司）</label>
-            <input id="xauInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 2930">
+        <div class="control-box">
+          <div class="convert-fields">
+            <div class="field">
+              <label for="xauInput">XAUUSD（美元/盎司）</label>
+              <input id="xauInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 2930">
+            </div>
+            <div class="field">
+              <label for="cnygInput">积存金（元/克）</label>
+              <input id="cnygInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 651">
+            </div>
+            <div class="field">
+              <label for="manualCoeffInput">手动系数（可选）</label>
+              <input id="manualCoeffInput" type="number" inputmode="decimal" step="0.000001" placeholder="例如 0.221500">
+            </div>
           </div>
-          <div class="field">
-            <label for="cnygInput">积存金（元/克）</label>
-            <input id="cnygInput" type="number" inputmode="decimal" step="0.01" placeholder="例如 651">
+          <div class="actions">
+            <button id="calcBtn" class="btn-main is-hidden" aria-hidden="true">按当前系数计算</button>
+            <button id="clearBtn" class="btn-ghost">清空输入</button>
+            <button id="useManualCoeffBtn" class="btn-main">启用手动系数</button>
+            <button id="disableManualCoeffBtn" class="btn-ghost">停用手动系数</button>
           </div>
-        </div>
-        <div class="field">
-          <label for="manualCoeffInput">手动系数（可选）</label>
-          <input id="manualCoeffInput" type="number" inputmode="decimal" step="0.000001" placeholder="例如 0.221500">
-        </div>
-        <div class="actions">
-          <button id="calcBtn" class="btn-main">按当前系数计算</button>
-          <button id="clearBtn" class="btn-ghost">清空输入</button>
-          <button id="useManualCoeffBtn" class="btn-ghost">启用手动系数</button>
-          <button id="disableManualCoeffBtn" class="btn-ghost">停用手动系数</button>
         </div>
         <div class="result" id="convertResult">
-          输入任意一个价格，点击“按当前系数计算”。
+          输入 XAUUSD 或积存金价格，系统会自动换算。
         </div>
       </article>
 
@@ -969,7 +1009,7 @@
       function calculateConversion() {
         const coeff = getActiveCoeff();
         if (!coeff) {
-          dom.convertResult.textContent = "请先点击“刷新汇率并计算”，或输入后启用手动系数。";
+          dom.convertResult.textContent = "请先刷新汇率，或输入后启用手动系数。";
           return;
         }
 
@@ -1003,6 +1043,26 @@
         const deltaPct = delta / estByXau;
         dom.convertResult.textContent = `按当前系数估算：¥${fmtPrice(estByXau)} / 克；当前输入差值：${delta >= 0 ? "+" : ""}${fmtPrice(delta)}（${fmtPercent(deltaPct)}）`;
         updateComparison();
+      }
+
+      function syncQuickConversion() {
+        const xau = parseInputValue(dom.xauInput);
+        const cnyg = parseInputValue(dom.cnygInput);
+        const hasInput = Boolean(xau || cnyg);
+
+        if (!hasInput) {
+          dom.convertResult.textContent = "输入 XAUUSD 或积存金价格，系统会自动换算。";
+          updateComparison();
+          return;
+        }
+
+        if (!getActiveCoeff()) {
+          dom.convertResult.textContent = "请先刷新汇率，或输入后启用手动系数。";
+          updateComparison();
+          return;
+        }
+
+        calculateConversion();
       }
 
       function calculateAveragingTargets(silent = false) {
@@ -1169,6 +1229,7 @@
           state.coeff = rate / GRAMS_PER_TROY_OUNCE;
           refreshDisplay();
           updateComparison();
+          syncQuickConversion();
           calculateAveragingTargets(true);
           setStatus("汇率已更新，系数计算完成。", "ok");
         } catch (err) {
@@ -1203,6 +1264,7 @@
         state.manualCoeffEnabled = true;
         refreshDisplay();
         updateComparison();
+        syncQuickConversion();
         calculateAveragingTargets(true);
         setStatus(`已启用手动系数：${manual.toFixed(6)}`, "ok");
       }
@@ -1211,6 +1273,7 @@
         state.manualCoeffEnabled = false;
         refreshDisplay();
         updateComparison();
+        syncQuickConversion();
         calculateAveragingTargets(true);
         setStatus("已切回自动系数。", "");
       }
@@ -1218,7 +1281,7 @@
       function clearInputs() {
         dom.xauInput.value = "";
         dom.cnygInput.value = "";
-        dom.convertResult.textContent = "输入任意一个价格，点击“按当前系数计算”。";
+        dom.convertResult.textContent = "输入 XAUUSD 或积存金价格，系统会自动换算。";
         updateComparison();
       }
 
@@ -1246,7 +1309,9 @@
 
       dom.refreshBtn.addEventListener("click", refreshRate);
       dom.copyBtn.addEventListener("click", copyCoeff);
-      dom.calcBtn.addEventListener("click", calculateConversion);
+      if (dom.calcBtn) {
+        dom.calcBtn.addEventListener("click", calculateConversion);
+      }
       dom.clearBtn.addEventListener("click", clearInputs);
       dom.useManualCoeffBtn.addEventListener("click", enableManualCoeff);
       dom.disableManualCoeffBtn.addEventListener("click", disableManualCoeff);
@@ -1256,8 +1321,8 @@
       dom.saveBtn.addEventListener("click", saveSnapshot);
       dom.clearHistoryBtn.addEventListener("click", clearHistory);
 
-      dom.xauInput.addEventListener("input", updateComparison);
-      dom.cnygInput.addEventListener("input", updateComparison);
+      dom.xauInput.addEventListener("input", syncQuickConversion);
+      dom.cnygInput.addEventListener("input", syncQuickConversion);
 
       renderHistory();
       refreshRate();
