@@ -75,15 +75,21 @@
     }
 
     .wrap {
-      width: min(420px, 100vw);
+      width: min(420px, 100%);
       margin: 0 auto;
-      padding: 10px 10px 104px;
+      padding: 10px 10px calc(70px + env(safe-area-inset-bottom));
       animation: reveal 0.55s ease both;
     }
 
     @keyframes reveal {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes dock-breathe {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.08); opacity: 0.82; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
     .hero {
@@ -846,80 +852,127 @@
       padding: 8px 12px;
     }
 
-    .plan-controls-row {
-      display: grid;
-      grid-template-columns:
-        minmax(160px, 1.1fr)
-        minmax(120px, 0.8fr)
-        minmax(120px, 0.8fr)
-        minmax(150px, 0.95fr)
-        minmax(280px, 2.2fr);
-      gap: 10px;
-      align-items: end;
-      margin-top: 2px;
-    }
-
     .point-config-panel {
       margin-top: 8px;
       margin-bottom: 10px;
-      padding: 14px;
-      border: 1px solid #d8bf8f;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #fffaf0, #fff2dc);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(130, 90, 20, 0.08);
+      display: grid;
+      gap: 12px;
     }
 
-    .point-config-head {
+    .plan-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .point-config-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #6b5531;
-      letter-spacing: 0.2px;
-    }
-
-    .plan-controls-row .field {
+      border-bottom: 1px solid #ead6b2;
+      padding-bottom: 10px;
       margin-bottom: 10px;
+      flex-wrap: nowrap;
     }
 
-    .plan-controls-row .field-action button {
+    .plan-title-row h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 18px;
+    }
+
+    .plan-title-row h2::before {
+      height: 18px;
+    }
+
+    .plan-title-row .mode-toggle {
+      margin-left: auto;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .plan-title-row .mode-chip span {
+      min-height: 28px;
+      padding: 3px 10px;
+      font-size: 12px;
+    }
+
+    .plan-summary-status {
+      margin-bottom: 8px;
+      display: grid;
+      gap: 4px;
+    }
+
+    #planModelStatusText {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #6f6047;
+    }
+
+    #point-config-panel .submodule {
+      margin: 0;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    #point-config-panel .submodule-title {
+      margin: 0;
+    }
+
+    #point-config-panel .field {
+      margin: 0;
+    }
+
+    #point-config-panel .mode-toggle {
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    #point-config-panel input,
+    #point-config-panel select {
       width: 100%;
-      height: 44px;
+      min-height: 44px;
+      padding: 10px;
+    }
+
+    .plan-compact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .plan-inline-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .plan-inline-actions button,
+    .plan-budget-action button {
+      width: 100%;
+      min-height: 44px;
       border-radius: 12px;
     }
 
-    .plan-controls-row .field-points-inline {
-      margin-bottom: 4px;
-    }
-
     .plan-note {
-      margin: 2px 2px 2px;
+      margin: 0;
       font-size: 12px;
       color: #6f6047;
     }
 
-    .budget-inline-row {
-      display: grid;
-      grid-template-columns: minmax(180px, 1.1fr) minmax(180px, 1fr) minmax(200px, 1fr);
-      gap: 10px;
-      align-items: end;
-      margin-top: 8px;
+    .plan-budget-action {
+      margin: 0;
     }
 
-    .budget-inline-row .field {
-      margin-bottom: 6px;
+    .plan-inline-fill-action {
+      margin: 0;
     }
 
-    .budget-inline-row .field-action button {
+    .plan-inline-fill-action button {
       width: 100%;
-      height: 44px;
+      min-height: 44px;
       border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
     }
 
     .budget-note {
@@ -1064,9 +1117,9 @@
     }
 
     .btn-main {
-      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      background: #8d3f30;
       color: #fffdf6;
-      box-shadow: 0 10px 20px rgba(130, 90, 20, 0.2);
+      box-shadow: 0 10px 20px rgba(141, 63, 48, 0.28);
     }
 
     .btn-ghost {
@@ -1176,29 +1229,57 @@
 
     .plan-input {
       margin-top: 12px;
-      border: 1px solid #dcc39a;
-      border-radius: 12px;
-      overflow: auto;
-      background: #fffdf8;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
-      -webkit-overflow-scrolling: touch;
     }
 
-    .plan-input table {
-      min-width: 760px;
+    .plan-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-card-head {
+      display: grid;
+      grid-template-columns: 46px 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      padding: 0 2px;
+      color: #7a6a52;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .plan-order-card {
+      display: grid;
+      grid-template-columns: 46px 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      background: #fffdf8;
+      box-shadow: 0 8px 18px rgba(79, 58, 27, 0.08);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .plan-order-index {
+      font-size: 13px;
+      font-weight: 700;
+      color: #5f4f37;
+      white-space: nowrap;
     }
 
     .mini-input,
     .mini-select {
       width: 100%;
-      min-width: 130px;
+      min-width: 0;
+      min-height: 44px;
       border: 1px solid #d8bf8f;
       border-radius: 10px;
       background: #fffdf7;
       color: var(--ink);
       font: inherit;
-      font-size: 13px;
-      padding: 8px 9px;
+      font-size: 14px;
+      padding: 8px 10px;
       outline: none;
     }
 
@@ -1219,6 +1300,77 @@
       background: #f0e6cf;
       color: #9a8d76;
       cursor: not-allowed;
+    }
+
+    .plan-result-card {
+      position: relative;
+      border: 1px solid #dcc39a;
+      border-radius: 12px;
+      background: #fffdf8;
+      box-shadow: 0 8px 16px rgba(79, 58, 27, 0.07);
+      padding: 10px 12px;
+    }
+
+    .plan-result-top {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 56px;
+    }
+
+    .plan-result-index {
+      font-size: 13px;
+      font-weight: 700;
+      color: #5f4f37;
+    }
+
+    .plan-result-price {
+      font-size: 13px;
+      color: #6f614c;
+    }
+
+    .plan-result-apply {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      min-height: 30px;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .plan-result-grid {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .plan-result-meta {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: #6f6047;
+      line-height: 1.35;
+    }
+
+    .plan-result-focus {
+      text-align: right;
+    }
+
+    .plan-result-focus .label {
+      display: block;
+      font-size: 12px;
+      color: #7a6a52;
+    }
+
+    .plan-result-focus .value {
+      display: block;
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #8d3f30;
+      line-height: 1.2;
     }
 
     .btn-row-apply {
@@ -1274,35 +1426,66 @@
 
     .mobile-dock {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(255, 249, 236, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid #dcc295;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--line);
       z-index: 30;
       max-width: 420px;
       margin: 0 auto;
     }
 
-    .mobile-dock button {
+    .dock-btn {
+      border: 0;
       border-radius: 12px;
+      background: transparent;
+      color: #7b6b54;
       width: 100%;
-      min-height: 42px;
-      padding: 10px 8px;
-      font-size: 13px;
+      min-height: 58px;
+      padding: 6px 4px;
+      font-size: 11px;
       font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: none;
+    }
+
+    .dock-btn .dock-icon {
+      width: 20px;
+      height: 20px;
+      color: inherit;
+      opacity: 0.82;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .dock-btn .dock-label {
+      line-height: 1;
+      letter-spacing: 0.1px;
+    }
+
+    .dock-btn.is-active {
+      color: var(--gold-1);
+      background: rgba(181, 137, 47, 0.08);
+    }
+
+    .dock-btn.is-active .dock-icon {
+      opacity: 1;
+      animation: dock-breathe 1.8s ease-in-out infinite;
     }
 
     @media (max-width: 900px) {
       .wrap {
-        width: min(420px, 100vw);
+        width: min(420px, 100%);
         margin: 0 auto;
-        padding: 10px 10px 102px;
+        padding: 10px 10px calc(70px + env(safe-area-inset-bottom));
       }
       .span-5,
       .span-6,
@@ -1328,6 +1511,19 @@
       }
       .mode-chip span {
         width: 100%;
+      }
+      .plan-title-row {
+        align-items: center;
+      }
+      .plan-title-row .mode-toggle {
+        width: fit-content;
+        margin-left: auto;
+      }
+      .plan-title-row .mode-chip {
+        flex: 0 0 auto;
+      }
+      .plan-title-row .mode-chip span {
+        width: auto;
       }
       .quick-price-row {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 42px;
@@ -1397,21 +1593,14 @@
       .holdings-row .field-hold-actions .holding-actions {
         grid-template-columns: 1fr;
       }
-      .plan-controls-row {
-        grid-template-columns: 1fr;
-      }
-      .plan-controls-row .field-action button {
+      #point-config-panel .mode-toggle {
         width: 100%;
       }
-      .budget-inline-row {
-        grid-template-columns: 1fr;
+      #point-config-panel .mode-chip {
+        flex: 1;
       }
-      .budget-inline-row .field-action button {
+      #point-config-panel .mode-chip span {
         width: 100%;
-      }
-      .point-config-head {
-        flex-direction: column;
-        align-items: flex-start;
       }
       .hero {
         padding: 18px;
@@ -1458,19 +1647,15 @@
       }
       .mini-input,
       .mini-select {
-        min-height: 40px;
-        font-size: 13px;
+        min-height: 44px;
+        font-size: 14px;
       }
       .mobile-dock {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      .mobile-dock button {
-        border-radius: 12px;
-        width: 100%;
-        min-height: 40px;
-        padding: 9px 6px;
-        font-size: 12px;
-        font-weight: 700;
+      .dock-btn {
+        min-height: 56px;
+        font-size: 11px;
       }
       .stat {
         font-size: clamp(30px, 12vw, 42px);
@@ -1479,9 +1664,9 @@
 
     @media (max-width: 640px) {
       .wrap {
-        width: 100vw;
+        width: 100%;
         margin: 0;
-        padding: 10px 10px 102px;
+        padding: 10px 10px calc(70px + env(safe-area-inset-bottom));
       }
       .hero {
         padding: 14px;
@@ -1525,6 +1710,17 @@
       }
       .table-note {
         display: block;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .plan-card-head {
+        font-size: 11px;
+      }
+
+      .plan-order-card .mini-input {
+        padding: 4px 6px;
+        font-size: 13px;
       }
     }
   </style>
@@ -1671,153 +1867,140 @@
     <section class="tab-page" data-tab-page="plan">
       <section class="grid">
         <article class="card span-12" style="animation-delay:.15s">
-          <h2>计算计划</h2>
-          <div class="status">账本页维护“个人当前仓位”，本页会自动读取。</div>
-          <div class="point-config-panel">
-          <div class="point-config-head">
-            <div class="point-config-title">点位配置</div>
-            <div class="muted">待定。</div>
-          </div>
-          <div class="plan-controls-row">
-            <div class="field">
-              <label for="planBasePriceInput">参考点位（XAUUSD）</label>
-              <input id="planBasePriceInput" type="number" inputmode="decimal" step="0.01" min="0" >
-            </div>
-            <div class="field">
-              <label for="planOrderCountSelect">委托单数（1-5）</label>
-              <select id="planOrderCountSelect" class="select-premium">
-                <option value="1">1单</option>
-                <option value="2">2单</option>
-                <option value="3">3单</option>
-                <option value="4">4单</option>
-                <option value="5" selected>5单</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="planStepInput">步长（XAUUSD）</label>
-              <input id="planStepInput" type="number" inputmode="decimal" step="0.1" placeholder="例如 5">
-            </div>
-            <div class="field field-action">
-              <label>&nbsp;</label>
-              <button id="fillPointsBtn" class="btn-ghost">按步长填充点位</button>
-            </div>
-            <div class="field field-points-inline">
-              <label for="planPointsInput">点位偏移（XAUUSD，逗号分隔）</label>
-              <input id="planPointsInput" type="text" inputmode="decimal" placeholder="例如 0,5,10,-5（负数需手动逗号输入）" value="0,5,10,15,20">
+          <div class="plan-title-row">
+            <h2>计算计划</h2>
+            <div class="mode-toggle" role="radiogroup" aria-label="计划模型选择">
+              <label class="mode-chip">
+                <input id="planModeCoeffRadio" type="radio" name="planPricingModeRadio" value="coeff" checked>
+                <span>系数模型</span>
+              </label>
+              <label class="mode-chip">
+                <input id="planModePremiumRadio" type="radio" name="planPricingModeRadio" value="spotPremium">
+                <span>溢价模型</span>
+              </label>
             </div>
           </div>
-          <div class="muted plan-note">提示：支持单值步长（如填 5）和逗号分隔点位（如 -10,-5,0,5,10）。负数仅支持手动逗号输入，且点位需按从小到大排序。</div>
-          <div class="row">
-            <div class="field">
-              <label for="planDirectionSelect">生成方向</label>
-              <select id="planDirectionSelect" class="select-premium">
-                <option value="down">向下挂单（XAUUSD参考价 - 点位）</option>
-                <option value="up">向上挂单（XAUUSD参考价 + 点位）</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>&nbsp;</label>
-              <button id="genPriceBtn" class="btn-ghost">按XAU点位生成挂单价</button>
-            </div>
+          <div class="status plan-summary-status">
+            <div>账本页维护“个人当前仓位”，本页会自动读取。</div>
+            <div id="planModelStatusText" class="muted"></div>
           </div>
-          <div class="budget-inline-row">
-            <div class="field">
-              <label for="planBudgetInput">当前补仓总预算（元）</label>
-              <input id="planBudgetInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例如 20000">
+          <div id="point-config-panel" class="point-config-panel">
+            <div class="submodule">
+              <div class="submodule-title">点位策略</div>
+              <div class="plan-compact-grid">
+                <div class="field">
+                  <label for="planOrderCountSelect">委托单数（1-5）</label>
+                  <select id="planOrderCountSelect" class="select-premium">
+                    <option value="1">1单</option>
+                    <option value="2">2单</option>
+                    <option value="3">3单</option>
+                    <option value="4">4单</option>
+                    <option value="5" selected>5单</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="planBasePriceInput">参考点位（XAUUSD）</label>
+                  <input id="planBasePriceInput" type="number" inputmode="decimal" step="0.01" min="0">
+                </div>
+              </div>
+              <div class="plan-compact-grid">
+                <div class="field">
+                  <label for="planStepInput">步长（XAUUSD）</label>
+                  <input id="planStepInput" type="number" inputmode="decimal" step="0.1" placeholder="例如 5">
+                </div>
+                <div class="field plan-inline-fill-action">
+                  <label>&nbsp;</label>
+                  <button id="fillPointsBtn" class="btn-ghost" type="button">按步长填充</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="planPointsInput">点位偏移</label>
+                <input id="planPointsInput" type="text" inputmode="decimal" placeholder="例如 MA20-MA60差值：0,3.8,7.2,12.4,20.6" value="0,5,10,15,20">
+              </div>
+              <div class="plan-compact-grid">
+                <div class="field">
+                  <label for="planDirectionSelect">生成方向</label>
+                  <select id="planDirectionSelect" class="select-premium">
+                    <option value="down">向下挂单（XAUUSD参考价 - 点位）</option>
+                    <option value="up">向上挂单（XAUUSD参考价 + 点位）</option>
+                  </select>
+                </div>
+                <div class="field plan-inline-fill-action">
+                  <label>&nbsp;</label>
+                  <button id="genPriceBtn" class="btn-main" type="button">按XAU生成挂单价</button>
+                </div>
+              </div>
+              <div class="muted plan-note">提示：支持单值步长（如填 5）和逗号分隔点位（如 -10,-5,0,5,10）。负数仅支持手动逗号输入，且点位需按从小到大排序。</div>
             </div>
-            <div class="field">
-              <label for="planBudgetModeSelect">预算分配方式</label>
-              <select id="planBudgetModeSelect" class="select-premium">
-                <option value="equal">等额分配</option>
-                <option value="increase">递增分配（后面单更多）</option>
-                <option value="decrease">递减分配（前面单更多）</option>
-              </select>
+
+            <div class="submodule">
+              <div class="submodule-title">资金分配</div>
+              <div class="plan-compact-grid">
+                <div class="field">
+                  <label for="planBudgetInput">总预算（元）</label>
+                  <input id="planBudgetInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="例如 20000">
+                </div>
+                <div class="field">
+                  <label for="planBudgetModeSelect">分配方式</label>
+                  <select id="planBudgetModeSelect" class="select-premium">
+                    <option value="equal">等额分配</option>
+                    <option value="increase">递增分配</option>
+                    <option value="decrease">递减分配</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field plan-budget-action">
+                <button id="allocateBudgetBtn" class="btn-ghost" type="button">一键分配金额到X单</button>
+              </div>
             </div>
-            <div class="field field-action">
-              <label>&nbsp;</label>
-              <button id="allocateBudgetBtn" class="btn-ghost">一键分配金额到X单</button>
-            </div>
-          </div>
-            <div class="budget-note">会自动将前X单设为“按金额(元)”并回填买入数量。</div>
-          <div class="status" id="pointStatusText">点位配置就绪</div>
+
+            <div class="status" id="pointStatusText">点位配置就绪</div>
           </div>
           <div class="status" id="planStatusText">补仓参数就绪</div>
-          <div class="plan-input">
-            <table>
-              <thead>
-                <tr>
-                  <th>委托</th>
-                  <th>XAUUSD点位</th>
-                  <th>目标买入价(元/克)</th>
-                  <th>买入方式</th>
-                  <th>买入数量</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>第1单</td>
-                  <td><input id="planXau1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2900"></td>
-                  <td><input id="planPrice1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
-                  <td>
-                    <select id="planType1" class="mini-select">
-                      <option value="rmb">按金额(元)</option>
-                      <option value="gram">按克数(g)</option>
-                    </select>
-                  </td>
-                  <td><input id="planAmount1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
-                </tr>
-                <tr>
-                  <td>第2单</td>
-                  <td><input id="planXau2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2895"></td>
-                  <td><input id="planPrice2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
-                  <td>
-                    <select id="planType2" class="mini-select">
-                      <option value="rmb">按金额(元)</option>
-                      <option value="gram">按克数(g)</option>
-                    </select>
-                  </td>
-                  <td><input id="planAmount2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
-                </tr>
-                <tr>
-                  <td>第3单</td>
-                  <td><input id="planXau3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2890"></td>
-                  <td><input id="planPrice3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
-                  <td>
-                    <select id="planType3" class="mini-select">
-                      <option value="rmb">按金额(元)</option>
-                      <option value="gram">按克数(g)</option>
-                    </select>
-                  </td>
-                  <td><input id="planAmount3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
-                </tr>
-                <tr>
-                  <td>第4单</td>
-                  <td><input id="planXau4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2885"></td>
-                  <td><input id="planPrice4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
-                  <td>
-                    <select id="planType4" class="mini-select">
-                      <option value="rmb">按金额(元)</option>
-                      <option value="gram">按克数(g)</option>
-                    </select>
-                  </td>
-                  <td><input id="planAmount4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
-                </tr>
-                <tr>
-                  <td>第5单</td>
-                  <td><input id="planXau5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 2880"></td>
-                  <td><input id="planPrice5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly></td>
-                  <td>
-                    <select id="planType5" class="mini-select">
-                      <option value="rmb">按金额(元)</option>
-                      <option value="gram">按克数(g)</option>
-                    </select>
-                  </td>
-                  <td><input id="planAmount5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="例如 5000 或 5"></td>
-                </tr>
-              </tbody>
-            </table>
+          <div id="plan-input" class="plan-input">
+            <div class="plan-card-list">
+              <div class="plan-card-head" aria-hidden="true">
+                <span>档位</span>
+                <span>XAU</span>
+                <span>目标价</span>
+                <span>数量</span>
+              </div>
+              <div class="plan-order-card">
+                <span class="plan-order-index">第1单</span>
+                <input id="planXau1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="XAU">
+                <input id="planPrice1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly>
+                <input id="planAmount1" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="买入量">
+              </div>
+
+              <div class="plan-order-card">
+                <span class="plan-order-index">第2单</span>
+                <input id="planXau2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="XAU">
+                <input id="planPrice2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly>
+                <input id="planAmount2" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="买入量">
+              </div>
+
+              <div class="plan-order-card">
+                <span class="plan-order-index">第3单</span>
+                <input id="planXau3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="XAU">
+                <input id="planPrice3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly>
+                <input id="planAmount3" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="买入量">
+              </div>
+
+              <div class="plan-order-card">
+                <span class="plan-order-index">第4单</span>
+                <input id="planXau4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="XAU">
+                <input id="planPrice4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly>
+                <input id="planAmount4" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="买入量">
+              </div>
+
+              <div class="plan-order-card">
+                <span class="plan-order-index">第5单</span>
+                <input id="planXau5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="XAU">
+                <input id="planPrice5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="自动计算" readonly>
+                <input id="planAmount5" class="mini-input" type="number" inputmode="decimal" step="0.01" placeholder="买入量">
+              </div>
+            </div>
           </div>
-          <div class="table-note">提示：表格可左右滑动查看完整列。</div>
           <div class="actions">
             <button id="avgCalcBtn" class="btn-main">计算5单计划</button>
             <button id="avgClearBtn" class="btn-ghost">清空计划单</button>
@@ -1912,11 +2095,59 @@
         </div>
       </section>
     </section>
+
+    <section class="tab-page" data-tab-page="user">
+      <section class="grid">
+        <article class="card span-12" style="animation-delay:.16s">
+          <h2>用户中心</h2>
+          <div class="status">个人设置与账户信息模块（预留）。</div>
+          <div class="row">
+            <div class="field">
+              <label for="userDisplayName">昵称</label>
+              <input id="userDisplayName" type="text" placeholder="例如 金师傅用户">
+            </div>
+            <div class="field">
+              <label for="userEmail">联系邮箱</label>
+              <input id="userEmail" type="email" placeholder="name@example.com">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-main">保存设置</button>
+            <button type="button" class="btn-ghost">退出登录</button>
+          </div>
+        </article>
+      </section>
+    </section>
   </main>
   <div class="mobile-dock" aria-label="底部导航">
-    <button id="dockTabCalcBtn" class="btn-main" data-tab-target="calc" type="button">快速计算</button>
-    <button id="dockTabPlanBtn" class="btn-ghost" data-tab-target="plan" type="button">计算计划</button>
-    <button id="dockTabLedgerBtn" class="btn-ghost" data-tab-target="ledger" type="button">账本</button>
+    <button id="dockTabCalcBtn" class="dock-btn is-active" data-tab-target="calc" type="button" aria-current="page">
+      <svg class="dock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="3" width="16" height="18" rx="2.4" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8 8h8M8 12h3M13 12h3M8 16h3M13 16h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">计算</span>
+    </button>
+    <button id="dockTabLedgerBtn" class="dock-btn" data-tab-target="ledger" type="button" aria-current="false">
+      <svg class="dock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5V19H7.5A2.5 2.5 0 0 1 5 16.5V4.5z" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">账本</span>
+    </button>
+    <button id="dockTabPlanBtn" class="dock-btn" data-tab-target="plan" type="button" aria-current="false">
+      <svg class="dock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8.5 9h7M8.5 13h7M8.5 17h4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">计划</span>
+    </button>
+    <button id="dockTabUserBtn" class="dock-btn" data-tab-target="user" type="button" aria-current="false">
+      <svg class="dock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="8.2" r="3.2" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M5 18.8a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span class="dock-label">用户中心</span>
+    </button>
   </div>
 
   <script>
@@ -1932,6 +2163,7 @@
       const PRICING_MODE_KEY = "gold_pricing_mode_v1";
       const PREMIUM_KEY = "gold_premium_v1";
       const PREMIUM_SOURCE_KEY = "gold_premium_source_v1";
+      const PLAN_PREMIUM_REQUIRED_TEXT = "当前为溢价模型，请先返回「计算」页设置当日溢价！";
 
       const $ = (id) => document.getElementById(id);
 
@@ -1948,6 +2180,9 @@
         modeCoeffRadio: $("modeCoeffRadio"),
         modePremiumRadio: $("modePremiumRadio"),
         pricingModeRadios: Array.from(document.querySelectorAll("input[name='pricingModeRadio']")),
+        planModeCoeffRadio: $("planModeCoeffRadio"),
+        planModePremiumRadio: $("planModePremiumRadio"),
+        planPricingModeRadios: Array.from(document.querySelectorAll("input[name='planPricingModeRadio']")),
         premiumInput: $("premiumInput"),
         premiumResetBtn: $("premiumResetBtn"),
         premiumPanel: $("premiumPanel"),
@@ -2004,7 +2239,8 @@
         clearHistoryBtn: $("clearHistoryBtn"),
         dockTabCalcBtn: $("dockTabCalcBtn"),
         dockTabPlanBtn: $("dockTabPlanBtn"),
-        dockTabLedgerBtn: $("dockTabLedgerBtn")
+        dockTabLedgerBtn: $("dockTabLedgerBtn"),
+        dockTabUserBtn: $("dockTabUserBtn")
       };
 
       const dockTabButtons = Array.from(document.querySelectorAll(".mobile-dock [data-tab-target]"));
@@ -2046,14 +2282,14 @@
       }
 
       function switchTab(tabName, scrollTop = false) {
-        const target = ["calc", "plan", "ledger"].includes(tabName) ? tabName : "calc";
+        const target = ["calc", "ledger", "plan", "user"].includes(tabName) ? tabName : "calc";
         for (const page of tabPages) {
           page.classList.toggle("is-active", page.dataset.tabPage === target);
         }
         for (const btn of dockTabButtons) {
           const active = btn.dataset.tabTarget === target;
-          btn.classList.toggle("btn-main", active);
-          btn.classList.toggle("btn-ghost", !active);
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-current", active ? "page" : "false");
         }
         if (scrollTop) {
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2072,6 +2308,8 @@
         const mode = getPricingMode();
         if (dom.modeCoeffRadio) dom.modeCoeffRadio.checked = mode === "coeff";
         if (dom.modePremiumRadio) dom.modePremiumRadio.checked = mode !== "coeff";
+        if (dom.planModeCoeffRadio) dom.planModeCoeffRadio.checked = mode === "coeff";
+        if (dom.planModePremiumRadio) dom.planModePremiumRadio.checked = mode !== "coeff";
       }
 
       function setPricingMode(mode) {
@@ -2079,6 +2317,24 @@
           dom.pricingModeSelect.value = mode === "coeff" ? "coeff" : "spotPremium";
         }
         syncPricingModeControls();
+      }
+
+      function updatePlanModelStatusUI() {
+        const statusEl = document.getElementById("planModelStatusText");
+        if (!statusEl) return;
+        const mode = getPricingMode();
+        if (mode === "coeff") {
+          const coeff = getActiveCoeff();
+          const diffText = document.getElementById("kpiDiff") ? document.getElementById("kpiDiff").textContent : "--";
+          statusEl.innerHTML = `当前使用系数：<strong>${coeff ? coeff.toFixed(6) : "--"}</strong> <span style="margin-left:8px;">系统偏差：${diffText}</span>`;
+        } else {
+          const prem = getPremiumValue();
+          if (!Number.isFinite(prem) || prem === 0) {
+            statusEl.innerHTML = "<span style=\"color:#d93025; font-weight:bold;\">未设置溢价或溢价为 0，请返回「计算」页重新测算！</span>";
+          } else {
+            statusEl.innerHTML = `当前使用当日溢价：<strong>¥${prem.toFixed(2)}/克</strong>`;
+          }
+        }
       }
 
       function normalizePricingMode(mode) {
@@ -2561,6 +2817,17 @@
         return getBaseCoeff() ? null : "请先刷新汇率，获取 USD/CNY 基准后再换算。";
       }
 
+      function ensurePlanPremiumReady(scope = "point", showMessage = true) {
+        if (getPricingMode() !== "spotPremium") return true;
+        const premiumRaw = String(dom.premiumInput?.value || "").trim();
+        const premium = getPremiumValue();
+        if (premiumRaw !== "" && Number.isFinite(premium)) return true;
+        if (showMessage) {
+          setStatus(PLAN_PREMIUM_REQUIRED_TEXT, "warn", scope);
+        }
+        return false;
+      }
+
       function autoComputePremiumFromMarket(showResultText = false) {
         if (getPricingMode() !== "spotPremium") return null;
         if (state.premiumSource === "manual") return null;
@@ -2618,11 +2885,12 @@
         ensureManualCoeffValidity();
         syncPricingModeControls();
         const pricingMode = getPricingMode();
+        const editingManualCoeff = document.activeElement === dom.manualCoeffInput;
         dom.usdcnyDisplay.textContent = `${state.fxPair || "USD/CNY"}：${state.usdcny ? fmtNum(state.usdcny, 4) : "--"}`;
         dom.rateSource.textContent = `结汇系数：${getBaseCoeff() ? fmtNum(getBaseCoeff(), 6) : "--"}`;
         dom.rateTime.textContent = `更新时间：${state.updatedAt || "--"}`;
         dom.kpiTheory.textContent = getBaseCoeff() ? fmtNum(getBaseCoeff(), 6) : "--";
-        if (dom.manualCoeffInput && pricingMode === "coeff") {
+        if (dom.manualCoeffInput && pricingMode === "coeff" && !editingManualCoeff) {
           if (state.manualCoeffEnabled) {
             if (Number.isFinite(state.manualCoeff) && state.manualCoeff > 0) {
               dom.manualCoeffInput.value = state.manualCoeff.toFixed(6);
@@ -2640,6 +2908,7 @@
         updateManualModeButtons();
         updatePremiumSourceHint();
         syncPlanPricesFromXau();
+        updatePlanModelStatusUI();
       }
 
       function updateManualModeButtons() {
@@ -2752,22 +3021,19 @@
         for (let i = 1; i <= 5; i += 1) {
           const x = $(`planXau${i}`);
           const p = $(`planPrice${i}`);
-          const t = $(`planType${i}`);
           const a = $(`planAmount${i}`);
           const enabled = i <= activeCount;
           if (x) x.disabled = !enabled;
           if (p) p.disabled = !enabled;
-          if (t) t.disabled = !enabled;
           if (a) a.disabled = !enabled;
 
           if (!enabled) {
             if (x) x.value = "";
             if (p) p.value = "";
             if (a) a.value = "";
-            if (t) t.value = "rmb";
           }
 
-          const row = x?.closest("tr");
+          const row = x?.closest(".plan-order-card");
           if (row) row.style.opacity = enabled ? "1" : "0.45";
         }
       }
@@ -2805,9 +3071,8 @@
         for (let i = 1; i <= activeCount; i += 1) {
           const xauEl = $(`planXau${i}`);
           const priceEl = $(`planPrice${i}`);
-          const typeEl = $(`planType${i}`);
           const amountEl = $(`planAmount${i}`);
-          if (!xauEl || !priceEl || !typeEl || !amountEl) continue;
+          if (!xauEl || !priceEl || !amountEl) continue;
 
           const xauRaw = String(xauEl.value || "").trim();
           const priceRaw = String(priceEl.value || "").trim();
@@ -2826,7 +3091,6 @@
             index: i,
             xauLevel: xau,
             price,
-            mode: typeEl.value === "gram" ? "gram" : "rmb",
             amount
           });
         }
@@ -2868,11 +3132,8 @@
         const weightSum = weights.reduce((sum, w) => sum + w, 0);
         let allocated = 0;
         for (let i = 1; i <= count; i += 1) {
-          const typeEl = $(`planType${i}`);
           const amountEl = $(`planAmount${i}`);
-          if (!typeEl || !amountEl) continue;
-
-          typeEl.value = "rmb";
+          if (!amountEl) continue;
           let amount = i === count
             ? total - allocated
             : Math.round((total * weights[i - 1] / weightSum) * 100) / 100;
@@ -2934,6 +3195,8 @@
       }
 
       function generatePlanPricesFromPoints() {
+        if (!ensurePlanPremiumReady("point", true)) return;
+
         const checked = validateNonNegativeTwoDecimalField(dom.planBasePriceInput, "参考点位（XAUUSD）", "point", {
           normalize: true,
           allowEmpty: true
@@ -2998,8 +3261,8 @@
         const rows = [];
 
         for (const order of orders) {
-          const buyGram = order.mode === "rmb" ? order.amount / order.price : order.amount;
-          const spend = order.mode === "rmb" ? order.amount : order.amount * order.price;
+          const buyGram = order.amount / order.price;
+          const spend = order.amount;
 
           totalGram += buyGram;
           totalCost += spend;
@@ -3008,7 +3271,6 @@
             index: order.index,
             price: order.price,
             xauLevel: order.xauLevel,
-            mode: order.mode,
             amount: order.amount,
             buyGram,
             spend,
@@ -3196,6 +3458,8 @@
 
       // 修改后的计算函数
       function calculateAveragingTargets(silent = false) {
+        if (!ensurePlanPremiumReady("plan", !silent)) return;
+
         const holdGram = parseOptionalNonNegative(dom.holdGramInput);
         const currentAvg = parseOptionalNonNegative(dom.holdAvgInput);
         if (Number.isNaN(holdGram) || Number.isNaN(currentAvg)) {
@@ -3226,30 +3490,32 @@
         const activeCoeff = getPricingMode() === "spotPremium" ? getBaseCoeff() : getActiveCoeff();
         const sim = simulateOrderPlan(holdGram, startCost, parsedPlan.orders, activeCoeff);
 
-        const rows = sim.rows.map((item) => `
-          <tr>
-            <td>第${item.index}单</td>
-            <td>${item.xauLevel ? fmtPrice(item.xauLevel) : "--"}</td>
-            <td>${fmtPrice(item.price)}</td>
-            <td>${item.mode === "rmb" ? "按金额" : "按克数"}</td>
-            <td>${item.mode === "rmb" ? fmtPrice(item.amount) + "元" : fmtPrice(item.amount) + "g"}</td>
-            <td>${fmtPrice(item.buyGram)} g</td>
-            <td>${fmtPrice(item.spend)}</td>
-            <td>${fmtPrice(item.totalGram)} g</td>
-            <td>${fmtPrice(item.newAvg)}</td>
-            <td>${fmtPrice(item.totalCost)}</td>
-            <td>
-              <button
-                type="button"
-                class="btn-row-apply"
-                data-apply-plan-row="1"
-                data-row-index="${item.index}"
-                data-row-gram="${item.totalGram}"
-                data-row-avg="${item.newAvg}"
-                data-row-cost="${item.totalCost}"
-              >应用</button>
-            </td>
-          </tr>
+        const resultCards = sim.rows.map((item) => `
+          <div class="plan-result-card">
+            <button
+              type="button"
+              class="btn-row-apply plan-result-apply"
+              data-apply-plan-row="1"
+              data-row-index="${item.index}"
+              data-row-gram="${item.totalGram}"
+              data-row-avg="${item.newAvg}"
+              data-row-cost="${item.totalCost}"
+            >应用</button>
+            <div class="plan-result-top">
+              <span class="plan-result-index">第${item.index}单</span>
+              <span class="plan-result-price">挂单价: ¥${fmtPrice(item.price)} / 克</span>
+            </div>
+            <div class="plan-result-grid">
+              <div class="plan-result-meta">
+                <span>本单投入: ${fmtPrice(item.spend)}元</span>
+                <span>累计持仓: ${fmtPrice(item.totalGram)} g</span>
+              </div>
+              <div class="plan-result-focus">
+                <span class="label">摊平后新均价</span>
+                <span class="value">¥${fmtPrice(item.newAvg)} / 克</span>
+              </div>
+            </div>
+          </div>
         `).join("");
 
         const coeffInfo = getPricingMode() === "spotPremium"
@@ -3272,13 +3538,8 @@
             执行后总持仓约 ${fmtPrice(sim.finalGram)} g，最终均价：¥${fmtPrice(sim.finalAvg)} / 克（当前基准均价：¥${fmtPrice(effectiveCurrentAvg)} / 克）。<br>
             ${targetInfo}
           </div>
-          <div class="history">
-            <table>
-              <thead>
-                <tr><th>委托</th><th>XAU点位</th><th>挂单价</th><th>方式</th><th>数量</th><th>预计克重</th><th>预计花费</th><th>总克重</th><th>新均价</th><th>持仓成本</th><th>应用</th></tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
+          <div class="plan-result-cards" style="display:flex; flex-direction:column; gap:10px;">
+            ${resultCards}
           </div>
         `;
       }
@@ -3499,7 +3760,6 @@
         for (let i = 1; i <= 5; i += 1) {
           orders.push({
             xau: String($(`planXau${i}`)?.value || "").trim(),
-            type: String($(`planType${i}`)?.value || "rmb"),
             amount: String($(`planAmount${i}`)?.value || "").trim()
           });
         }
@@ -3565,10 +3825,8 @@
         for (let i = 1; i <= 5; i += 1) {
           const order = Array.isArray(payload.orders) ? payload.orders[i - 1] : null;
           const x = $(`planXau${i}`);
-          const t = $(`planType${i}`);
           const a = $(`planAmount${i}`);
           if (x) x.value = String(order?.xau || "");
-          if (t) t.value = order?.type === "gram" ? "gram" : "rmb";
           if (a) a.value = String(order?.amount || "");
         }
 
@@ -3946,11 +4204,9 @@
         for (let i = 1; i <= 5; i += 1) {
           const x = $(`planXau${i}`);
           const p = $(`planPrice${i}`);
-          const t = $(`planType${i}`);
           const a = $(`planAmount${i}`);
           if (x) x.value = "";
           if (p) p.value = "";
-          if (t) t.value = "rmb";
           if (a) a.value = "";
         }
         updateAvgCalcButton();
@@ -4028,10 +4284,16 @@
           deletePremiumPresetById(id);
         });
       }
-      dom.genPriceBtn.addEventListener("click", generatePlanPricesFromPoints);
+      dom.genPriceBtn.addEventListener("click", () => {
+        if (!ensurePlanPremiumReady("point", true)) return;
+        generatePlanPricesFromPoints();
+      });
       dom.fillPointsBtn.addEventListener("click", fillPointsByStep);
       dom.allocateBudgetBtn.addEventListener("click", allocateBudgetByMode);
-      dom.avgCalcBtn.addEventListener("click", calculateAveragingTargets);
+      dom.avgCalcBtn.addEventListener("click", () => {
+        if (!ensurePlanPremiumReady("plan", true)) return;
+        calculateAveragingTargets();
+      });
       dom.avgClearBtn.addEventListener("click", clearAveragingInputs);
       dom.saveHoldingBtn.addEventListener("click", saveHoldingProfile);
       dom.clearHoldingBtn.addEventListener("click", clearHoldingProfile);
@@ -4075,6 +4337,26 @@
           if (dom.pricingModeSelect) {
             dom.pricingModeSelect.dispatchEvent(new Event("change"));
           }
+        });
+      }
+      for (const radio of dom.planPricingModeRadios) {
+        radio.addEventListener("change", () => {
+          if (!radio.checked) return;
+          const currentMode = getPricingMode();
+          const nextMode = radio.value === "spotPremium" ? "spotPremium" : "coeff";
+          if (nextMode === "spotPremium" && !ensurePlanPremiumReady("point", true)) {
+            setPricingMode(currentMode);
+            updatePlanModelStatusUI();
+            return;
+          }
+          if (currentMode === nextMode) return;
+          setPricingMode(nextMode);
+          if (dom.pricingModeSelect) {
+            dom.pricingModeSelect.dispatchEvent(new Event("change"));
+          }
+          syncPlanPricesFromXau();
+          calculateAveragingTargets(true);
+          updatePlanModelStatusUI();
         });
       }
       dom.pricingModeSelect.addEventListener("change", () => {
@@ -4157,8 +4439,16 @@
         cachePricingInputs();
       });
       dom.manualCoeffInput.addEventListener("input", () => {
+        const raw = String(dom.manualCoeffInput.value || "").trim();
         const manual = parseInputValue(dom.manualCoeffInput);
         if (!manual) {
+          // 允许输入中间态（如 0、0.），避免重绘导致无法继续输入 0.2xx。
+          if (raw !== "") {
+            state.autoCalcManual = false;
+            refreshManualCoeffKpi();
+            updatePlanModelStatusUI();
+            return;
+          }
           state.computedCoeff = null;
           state.manualCoeff = null;
           clearStoredManualCoeff();
@@ -4171,11 +4461,12 @@
         state.manualCoeff = manual;
         state.computedCoeff = manual;
         persistManualCoeff(manual);
+        refreshManualCoeffKpi();
+        updatePlanModelStatusUI();
+        updateManualSwitchHint();
         if (state.manualCoeffEnabled) {
-          refreshDisplay();
+          syncPlanPricesFromXau();
           calculateAveragingTargets(true);
-        } else {
-          refreshManualCoeffKpi();
         }
       });
       dom.holdGramInput.addEventListener("input", updateHoldingSummary);
