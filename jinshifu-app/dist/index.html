@@ -376,6 +376,16 @@
       margin-top: 3px;
     }
 
+    .basis-kpi .kpi .val.kpi-live-pos {
+      color: #c63d31;
+      font-weight: 800;
+    }
+
+    .basis-kpi .kpi .val.kpi-live-neg {
+      color: #1f9a54;
+      font-weight: 800;
+    }
+
     .basis-kpi {
       width: 100%;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -640,6 +650,55 @@
 
     .premium-panel {
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e1cba4;
+    }
+
+    .premium-panel .field {
+      margin-bottom: 0;
+    }
+
+    .premium-inline-row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr) 42px;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .premium-inline-row .field label {
+      font-size: 12px;
+    }
+
+    .premium-inline-row .field input {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+
+    .premium-inline-row .premium-source {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .premium-reset-btn {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 999px;
+      padding: 0;
+      border: 1px solid #d8bf8f;
+      background: linear-gradient(180deg, #fff8eb, #f7ead2);
+      color: #6e522b;
+      box-shadow: 0 5px 10px rgba(146, 112, 54, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .manual-preset-panel {
@@ -1277,12 +1336,23 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
       }
+      .premium-inline-row {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) 40px;
+        gap: 5px;
+      }
+      .premium-reset-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        font-size: 11px;
+      }
       .quick-basis-meta {
         padding-right: 30px;
       }
       .refresh-btn {
-        right: 0;
-        top: 30px;
+        right: 60px;
+        top: 15px;
         width: 24px;
         height: 24px;
         min-width: 24px;
@@ -1485,11 +1555,11 @@
             <div class="quick-workbench-title">使用中的系数</div>
             <div class="compare-grid compact basis-kpi">
               <div class="kpi" id="kpiTheoryCard">
-                <div class="name">结汇系数</div>
+                <div class="name" id="kpiTheoryName">结汇系数</div>
                 <div class="val" id="kpiTheory">--</div>
               </div>
               <div class="kpi" id="kpiLiveCard">
-                <div class="name">手动系数</div>
+                <div class="name" id="kpiLiveName">手动系数</div>
                 <div class="val" id="kpiLive">--</div>
               </div>
             </div>
@@ -1536,16 +1606,17 @@
                 <span class="manual-diff-value">偏差：<span id="kpiDiff">--</span></span>
               </div>
             </div>
-          </div>
-          <div class="premium-panel" id="premiumPanel" hidden>
-            <div class="row">
-              <div class="field">
-                <label for="premiumInput">当日溢价（元/克）</label>
-                <input id="premiumInput" type="number" inputmode="decimal" step="0.01" value="0" placeholder="新逻辑下自动反算，可手改">
-              </div>
-              <div class="field">
-                <label for="premiumSourceText">溢价来源</label>
-                <div id="premiumSourceText" class="premium-source">自动反算中（填入点位+金价）。</div>
+            <div class="premium-panel" id="premiumPanel" hidden>
+              <div class="premium-inline-row">
+                <div class="field">
+                  <label for="premiumInput">当日溢价（元/克）</label>
+                  <input id="premiumInput" type="number" inputmode="decimal" step="0.01" value="0" placeholder="可手动输入">
+                </div>
+                <div class="field">
+                  <label for="premiumSourceText">溢价来源</label>
+                  <div id="premiumSourceText" class="premium-source">(填入点位+金价)自动计算</div>
+                </div>
+                <button id="premiumResetBtn" class="btn-ghost premium-reset-btn" type="button">重置</button>
               </div>
             </div>
           </div>
@@ -1564,6 +1635,24 @@
               </div>
               <div class="saved-coeff-list" id="savedCoeffList">
                 <div class="muted">暂无保存系数</div>
+              </div>
+            </div>
+          </div>
+          <div class="coeff-only-panel" id="premiumOnlyPanel" hidden>
+            <div class="manual-preset-panel">
+              <div class="manual-preset-head">
+                <div class="manual-preset-title">溢价保存</div>
+                <div class="muted">保存不同溢价并备注，点击“使用”会填入当日溢价并按本页逻辑计算。</div>
+              </div>
+              <div class="manual-preset-editor">
+                <div class="field">
+                  <label for="premiumNoteInput">备注</label>
+                  <input id="premiumNoteInput" type="text" maxlength="24" placeholder="例如：早盘 / 夜盘 / 招商">
+                </div>
+                <button id="savePremiumPresetBtn" class="btn-ghost" type="button">保存当前溢价</button>
+              </div>
+              <div class="saved-coeff-list" id="savedPremiumList">
+                <div class="muted">暂无保存溢价</div>
               </div>
             </div>
           </div>
@@ -1838,6 +1927,7 @@
       const HISTORY_KEY = "gold_coeff_history_v1";
       const MANUAL_COEFF_KEY = "gold_manual_coeff_v1";
       const MANUAL_COEFF_PRESETS_KEY = "gold_manual_coeff_presets_v1";
+      const PREMIUM_PRESETS_KEY = "gold_premium_presets_v1";
       const HOLDING_PROFILE_KEY = "gold_holding_profile_v1";
       const PRICING_MODE_KEY = "gold_pricing_mode_v1";
       const PREMIUM_KEY = "gold_premium_v1";
@@ -1859,9 +1949,11 @@
         modePremiumRadio: $("modePremiumRadio"),
         pricingModeRadios: Array.from(document.querySelectorAll("input[name='pricingModeRadio']")),
         premiumInput: $("premiumInput"),
+        premiumResetBtn: $("premiumResetBtn"),
         premiumPanel: $("premiumPanel"),
         premiumSourceText: $("premiumSourceText"),
         coeffOnlyPanel: $("coeffOnlyPanel"),
+        premiumOnlyPanel: $("premiumOnlyPanel"),
         manualCoeffPanel: $("manualCoeffPanel"),
         manualPowerBtn: $("manualPowerBtn"),
         manualCalcBtn: $("manualCalcBtn"),
@@ -1872,6 +1964,9 @@
         coeffNoteInput: $("coeffNoteInput"),
         saveCoeffPresetBtn: $("saveCoeffPresetBtn"),
         savedCoeffList: $("savedCoeffList"),
+        premiumNoteInput: $("premiumNoteInput"),
+        savePremiumPresetBtn: $("savePremiumPresetBtn"),
+        savedPremiumList: $("savedPremiumList"),
         holdGramInput: $("holdGramInput"),
         holdAvgInput: $("holdAvgInput"),
         holdCostInput: $("holdCostInput"),
@@ -1890,6 +1985,8 @@
         kpiTheory: $("kpiTheory"),
         kpiLive: $("kpiLive"),
         kpiDiff: $("kpiDiff"),
+        kpiTheoryName: $("kpiTheoryName"),
+        kpiLiveName: $("kpiLiveName"),
         kpiTheoryCard: $("kpiTheoryCard"),
         kpiLiveCard: $("kpiLiveCard"),
         historyBody: $("historyBody"),
@@ -1922,7 +2019,13 @@
         manualCoeff: null,
         manualCoeffExpiresAt: null,
         manualCoeffEnabled: false,
+        awaitPremiumCommit: false,
         premiumSource: "auto",
+        pricingInputs: {
+          coeff: { xau: "", cnyg: "" },
+          spotPremium: { xau: "", cnyg: "" }
+        },
+        lastPricingMode: "coeff",
         fxPair: "USD/CNY",
         source: "",
         updatedAt: ""
@@ -1976,6 +2079,25 @@
           dom.pricingModeSelect.value = mode === "coeff" ? "coeff" : "spotPremium";
         }
         syncPricingModeControls();
+      }
+
+      function normalizePricingMode(mode) {
+        return mode === "spotPremium" ? "spotPremium" : "coeff";
+      }
+
+      function cachePricingInputs(mode = getPricingMode()) {
+        const key = normalizePricingMode(mode);
+        state.pricingInputs[key] = {
+          xau: String(dom.xauInput?.value || ""),
+          cnyg: String(dom.cnygInput?.value || "")
+        };
+      }
+
+      function restorePricingInputs(mode = getPricingMode()) {
+        const key = normalizePricingMode(mode);
+        const cached = state.pricingInputs[key] || { xau: "", cnyg: "" };
+        if (dom.xauInput) dom.xauInput.value = String(cached.xau || "");
+        if (dom.cnygInput) dom.cnygInput.value = String(cached.cnyg || "");
       }
 
       function readStoredPricingMode() {
@@ -2147,6 +2269,53 @@
         `).join("");
       }
 
+      function readPremiumPresets() {
+        try {
+          const raw = localStorage.getItem(PREMIUM_PRESETS_KEY);
+          const list = JSON.parse(raw || "[]");
+          if (!Array.isArray(list)) return [];
+          return list
+            .map((item) => ({
+              id: String(item?.id || ""),
+              value: Number(item?.value),
+              note: String(item?.note || "").trim(),
+              savedAt: String(item?.savedAt || "")
+            }))
+            .filter((item) => item.id && Number.isFinite(item.value));
+        } catch {
+          return [];
+        }
+      }
+
+      function writePremiumPresets(list) {
+        try {
+          localStorage.setItem(PREMIUM_PRESETS_KEY, JSON.stringify(Array.isArray(list) ? list.slice(0, 20) : []));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function renderPremiumPresets() {
+        if (!dom.savedPremiumList) return;
+        const list = readPremiumPresets();
+        if (!list.length) {
+          dom.savedPremiumList.innerHTML = `<div class="muted">暂无保存溢价</div>`;
+          return;
+        }
+        dom.savedPremiumList.innerHTML = list.map((item) => `
+          <div class="saved-coeff-item">
+            <div class="saved-coeff-main">
+              <div class="saved-coeff-value">¥${Number(item.value).toFixed(2)}</div>
+              <div class="saved-coeff-note">${item.note || "未备注"} · ${item.savedAt || "--"}</div>
+            </div>
+            <div class="saved-coeff-actions">
+              <button type="button" class="btn-ghost" data-premium-preset-use="${item.id}">使用</button>
+              <button type="button" class="btn-ghost" data-premium-preset-delete="${item.id}">删除</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
       function ensureManualCoeffValidity() {
         if (!Number.isFinite(state.manualCoeffExpiresAt) || state.manualCoeffExpiresAt <= 0) return;
         if (Date.now() < state.manualCoeffExpiresAt) return;
@@ -2160,6 +2329,29 @@
       }
 
       function refreshManualCoeffKpi() {
+        const pricingMode = getPricingMode();
+        const baseCoeff = getBaseCoeff();
+        if (dom.kpiTheoryName) dom.kpiTheoryName.textContent = "结汇系数";
+        dom.kpiTheory.textContent = baseCoeff ? fmtNum(baseCoeff, 6) : "--";
+        if (dom.kpiLive) {
+          dom.kpiLive.classList.remove("kpi-live-pos", "kpi-live-neg");
+        }
+
+        if (pricingMode === "spotPremium") {
+          if (dom.kpiLiveName) dom.kpiLiveName.textContent = "当日溢价";
+          const premium = getPremiumValue();
+          dom.kpiLive.textContent = Number.isFinite(premium) ? fmtPrice(premium) : "--";
+          if (Number.isFinite(premium) && dom.kpiLive) {
+            if (premium > 0) dom.kpiLive.classList.add("kpi-live-pos");
+            if (premium < 0) dom.kpiLive.classList.add("kpi-live-neg");
+          }
+          dom.kpiDiff.textContent = "--";
+          dom.kpiDiff.style.color = "#4f3a1b";
+          updateCoeffKpiActiveUI();
+          return;
+        }
+
+        if (dom.kpiLiveName) dom.kpiLiveName.textContent = "手动系数";
         const manual = Number.isFinite(state.manualCoeff) && state.manualCoeff > 0 ? state.manualCoeff : null;
         const calcOnlyCoeff = Number.isFinite(state.computedCoeff) && state.computedCoeff > 0 ? state.computedCoeff : null;
         const shownCoeff = state.manualCoeffEnabled ? manual : (calcOnlyCoeff || manual);
@@ -2178,7 +2370,14 @@
 
       function updateCoeffKpiActiveUI() {
         if (!dom.kpiTheoryCard || !dom.kpiLiveCard) return;
-        const coeffMode = getPricingMode() === "coeff";
+        const mode = getPricingMode();
+        if (mode === "spotPremium") {
+          const premiumManual = state.premiumSource === "manual";
+          dom.kpiTheoryCard.classList.toggle("is-active", !premiumManual);
+          dom.kpiLiveCard.classList.toggle("is-active", premiumManual);
+          return;
+        }
+        const coeffMode = mode === "coeff";
         const manualOn = coeffMode && state.manualCoeffEnabled;
         dom.kpiTheoryCard.classList.toggle("is-active", coeffMode && !manualOn);
         dom.kpiLiveCard.classList.toggle("is-active", manualOn);
@@ -2374,6 +2573,7 @@
         const todayPremium = cnyg - (xau * baseCoeff);
         if (!Number.isFinite(todayPremium)) return null;
         dom.premiumInput.value = todayPremium.toFixed(2);
+        state.awaitPremiumCommit = false;
         persistPricingSettings();
         if (showResultText) {
           dom.convertResult.textContent = `已按点位与银行金价自动反算溢价：¥${fmtPrice(todayPremium)} / 克`;
@@ -2452,6 +2652,7 @@
         if (dom.premiumPanel) dom.premiumPanel.hidden = coeffMode;
         if (dom.manualCoeffPanel) dom.manualCoeffPanel.hidden = !coeffMode;
         if (dom.coeffOnlyPanel) dom.coeffOnlyPanel.hidden = !coeffMode;
+        if (dom.premiumOnlyPanel) dom.premiumOnlyPanel.hidden = coeffMode;
       }
 
       function parseInputValue(el) {
@@ -2865,13 +3066,43 @@
             updateManualPowerUI();
           }
         }
+        if (getPricingMode() === "spotPremium" && state.awaitPremiumCommit && trigger !== "input") {
+          const premium = autoComputePremiumFromMarket(false);
+          if (Number.isFinite(premium)) {
+            refreshDisplay();
+            setStatus(`已重算溢价：¥${fmtPrice(premium)} / 克`, "ok", "convert");
+          }
+        }
         refreshManualCoeffKpi();
       }
 
       function autoConvertByActiveModel(source) {
         const coeffMode = getPricingMode() === "coeff";
         if (!coeffMode) {
-          autoComputePremiumFromMarket(false);
+          const xau = parseInputValue(dom.xauInput);
+          const cnyg = parseInputValue(dom.cnygInput);
+          const premiumRaw = String(dom.premiumInput?.value || "").trim();
+          const premium = getPremiumValue();
+          const hasPremium = premiumRaw !== "" && Number.isFinite(premium);
+
+          if (hasPremium) {
+            if (source === "xau" && xau) {
+              const out = estimateCnyByModel(xau);
+              if (!Number.isFinite(out)) return;
+              dom.cnygInput.value = out.toFixed(2);
+              dom.convertResult.textContent = `已按${currentModelLabel()}自动估算银行金价：¥${fmtPrice(out)} / 克`;
+              return;
+            }
+            if (source === "cnyg" && cnyg) {
+              const out = estimateXauByModel(cnyg);
+              if (!Number.isFinite(out)) return;
+              dom.xauInput.value = out.toFixed(2);
+              dom.convertResult.textContent = `已按${currentModelLabel()}自动估算 XAUUSD：${fmtPrice(out)}`;
+            }
+            return;
+          }
+
+          if (!state.awaitPremiumCommit) autoComputePremiumFromMarket(false);
           return;
         }
         if (!state.manualCoeffEnabled) return;
@@ -3349,6 +3580,8 @@
         }
         state.manualCoeffEnabled = !!payload.manualCoeffEnabled && !!manual;
         state.autoCalcManual = false;
+        state.lastPricingMode = getPricingMode();
+        cachePricingInputs(state.lastPricingMode);
         persistPricingSettings();
 
         updateAvgCalcButton();
@@ -3507,6 +3740,7 @@
         dom.xauInput.value = "";
         dom.cnygInput.value = "";
         dom.manualCoeffInput.value = "";
+        cachePricingInputs("coeff");
         clearStoredManualCoeff();
         refreshDisplay();
         updateComparison();
@@ -3568,11 +3802,30 @@
       function clearInputs() {
         dom.xauInput.value = "";
         dom.cnygInput.value = "";
+        cachePricingInputs();
         dom.convertResult.textContent = getPricingMode() === "spotPremium"
           ? "已清空价格输入。当前为溢价模型，输入价格后可换算或反算溢价。"
           : (state.manualCoeffEnabled
               ? "已清空价格输入。当前为手动系数模式，输入 XAUUSD 或银行金价会自动反算。"
               : "已清空价格输入。输入任意一个价格，点击“按当前模型换算”。");
+      }
+
+      function resetPremiumForRecalc(silent = false) {
+        if (getPricingMode() !== "spotPremium") {
+          setStatus("请先切到溢价模型。", "warn", "convert");
+          return false;
+        }
+        setPremiumSource("auto");
+        state.awaitPremiumCommit = true;
+        dom.premiumInput.value = "";
+        dom.xauInput.value = "";
+        dom.cnygInput.value = "";
+        cachePricingInputs("spotPremium");
+        persistPricingSettings();
+        refreshDisplay();
+        calculateAveragingTargets(true);
+        if (!silent) setStatus("已重置溢价：请输入XAU和金价。", "ok", "convert");
+        return true;
       }
 
       function saveManualCoeffPreset() {
@@ -3632,6 +3885,55 @@
         setStatus("已删除该手动系数记录。", "", "convert");
       }
 
+      function savePremiumPreset() {
+        const premium = getPremiumValue();
+        if (!Number.isFinite(premium)) {
+          setStatus("请先填写有效溢价后再保存。", "warn", "convert");
+          return;
+        }
+
+        const noteRaw = String(dom.premiumNoteInput?.value || "").trim();
+        const note = noteRaw || "未备注";
+        const list = readPremiumPresets();
+        const item = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          value: premium,
+          note,
+          savedAt: nowLabel()
+        };
+        writePremiumPresets([item, ...list]);
+        if (dom.premiumNoteInput) dom.premiumNoteInput.value = "";
+        renderPremiumPresets();
+        setStatus(`已保存溢价 ¥${Number(premium).toFixed(2)}。`, "ok", "convert");
+      }
+
+      function usePremiumPresetById(presetId) {
+        const list = readPremiumPresets();
+        const target = list.find((item) => item.id === presetId);
+        if (!target) {
+          setStatus("未找到该溢价记录。", "warn", "convert");
+          return;
+        }
+        dom.premiumInput.value = Number(target.value).toFixed(2);
+        setPremiumSource("manual");
+        persistPricingSettings();
+        refreshDisplay();
+        calculateAveragingTargets(true);
+        setStatus(`已使用保存溢价：¥${Number(target.value).toFixed(2)}（${target.note || "未备注"}）`, "ok", "convert");
+      }
+
+      function deletePremiumPresetById(presetId) {
+        const list = readPremiumPresets();
+        const next = list.filter((item) => item.id !== presetId);
+        if (next.length === list.length) {
+          setStatus("未找到该溢价记录。", "warn", "convert");
+          return;
+        }
+        writePremiumPresets(next);
+        renderPremiumPresets();
+        setStatus("已删除该溢价记录。", "", "convert");
+      }
+
       function clearAveragingInputs() {
         dom.targetAvgInput.value = "";
         dom.planBasePriceInput.value = "";
@@ -3665,6 +3967,11 @@
       dom.refreshBtn.addEventListener("click", refreshRate);
       dom.calcBtn.addEventListener("click", calculateConversion);
       dom.clearBtn.addEventListener("click", clearInputs);
+      if (dom.premiumResetBtn) {
+        dom.premiumResetBtn.addEventListener("click", () => {
+          resetPremiumForRecalc(false);
+        });
+      }
       if (dom.manualPowerBtn) {
         dom.manualPowerBtn.addEventListener("click", () => {
           toggleManualPower(false);
@@ -3677,6 +3984,9 @@
       }
       if (dom.saveCoeffPresetBtn) {
         dom.saveCoeffPresetBtn.addEventListener("click", saveManualCoeffPreset);
+      }
+      if (dom.savePremiumPresetBtn) {
+        dom.savePremiumPresetBtn.addEventListener("click", savePremiumPreset);
       }
       if (dom.savedCoeffList) {
         dom.savedCoeffList.addEventListener("click", (event) => {
@@ -3696,6 +4006,26 @@
           const id = String(deleteBtn.getAttribute("data-coeff-preset-delete") || "");
           if (!id) return;
           deleteManualCoeffPresetById(id);
+        });
+      }
+      if (dom.savedPremiumList) {
+        dom.savedPremiumList.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+
+          const useBtn = target.closest("button[data-premium-preset-use]");
+          if (useBtn) {
+            const id = String(useBtn.getAttribute("data-premium-preset-use") || "");
+            if (!id) return;
+            usePremiumPresetById(id);
+            return;
+          }
+
+          const deleteBtn = target.closest("button[data-premium-preset-delete]");
+          if (!deleteBtn) return;
+          const id = String(deleteBtn.getAttribute("data-premium-preset-delete") || "");
+          if (!id) return;
+          deletePremiumPresetById(id);
         });
       }
       dom.genPriceBtn.addEventListener("click", generatePlanPricesFromPoints);
@@ -3748,8 +4078,18 @@
         });
       }
       dom.pricingModeSelect.addEventListener("change", () => {
+        const nextMode = getPricingMode();
+        const prevMode = normalizePricingMode(state.lastPricingMode);
+        if (prevMode !== nextMode) {
+          cachePricingInputs(prevMode);
+          restorePricingInputs(nextMode);
+        }
+        state.lastPricingMode = nextMode;
         syncPricingModeControls();
-        if (getPricingMode() === "spotPremium" && String(dom.premiumInput.value || "").trim() === "") {
+        if (nextMode === "coeff") {
+          state.awaitPremiumCommit = false;
+        }
+        if (nextMode === "spotPremium" && String(dom.premiumInput.value || "").trim() === "") {
           setPremiumSource("auto");
         }
         persistPricingSettings();
@@ -3757,6 +4097,7 @@
         refreshDisplay();
         calculateConversion();
         calculateAveragingTargets(true);
+        cachePricingInputs(nextMode);
       });
       dom.premiumInput.addEventListener("input", () => {
         if (getPricingMode() !== "spotPremium") return;
@@ -3800,16 +4141,20 @@
       dom.xauInput.addEventListener("input", () => {
         autoConvertByActiveModel("xau");
         updateComparison("input");
+        cachePricingInputs();
       });
       dom.cnygInput.addEventListener("input", () => {
         autoConvertByActiveModel("cnyg");
         updateComparison("input");
+        cachePricingInputs();
       });
       dom.xauInput.addEventListener("blur", () => {
         updateComparison("commit");
+        cachePricingInputs();
       });
       dom.cnygInput.addEventListener("blur", () => {
         updateComparison("commit");
+        cachePricingInputs();
       });
       dom.manualCoeffInput.addEventListener("input", () => {
         const manual = parseInputValue(dom.manualCoeffInput);
@@ -3863,11 +4208,14 @@
 
       renderHistory();
       renderManualCoeffPresets();
+      renderPremiumPresets();
       updateAvgCalcButton();
       updateOrderRowsState();
       loadHoldingProfileToForm();
       updateHoldingSummary();
       setPricingMode(readStoredPricingMode());
+      state.lastPricingMode = getPricingMode();
+      cachePricingInputs(state.lastPricingMode);
       dom.premiumInput.value = formatNumberForInput(readStoredPremium(), 2, false);
       setPremiumSource(readStoredPremiumSource(), false);
       const storedManual = readStoredManualCoeff();
